@@ -1,4 +1,3 @@
-
 package com.artschool.backend.model;
 
 import jakarta.persistence.*;
@@ -46,6 +45,12 @@ public String getDeclineReason() {
 public void setDeclineReason(String declineReason) {
     this.declineReason = declineReason;
 }
+
+    @Column(name = "account_id")
+    private Long accountId;
+
+    public Long getAccountId() { return accountId; }
+    public void setAccountId(Long accountId) { this.accountId = accountId; }
 
     @PrePersist
     public void onCreate() {

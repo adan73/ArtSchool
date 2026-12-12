@@ -5,6 +5,7 @@ interface ClassRequest {
   id: number;
   classId: number;
   className: string;
+  username: string | null;
   fullName: string;
   age: number;
   phone: string;
@@ -92,6 +93,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
         const matchesSearch =
           !query ||
           [
+            request.username,
             request.fullName,
             request.className,
             request.email,
@@ -136,7 +138,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
         let message = "Failed to update request.";
 
         if (response.status === 409) {
-          message = "This request was already decided, or the class is full.";
+          message = "This request was already decided, the account is enrolled, or the class is full.";
         }
 
         throw new Error(message);
@@ -292,6 +294,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
 
                         <div>
                           <strong>{request.fullName}</strong>
+                          {request.username && <span>@{request.username}</span>}
                           <span>{request.email}</span>
                         </div>
                       </div>
@@ -374,7 +377,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
             <div className="class-requests-detail-grid">
               <div>
                 <span>Full Name</span>
-                <strong>{selected.fullName}</strong>
+                <strong>{selected.fullName}</strong>{selected.username && <span> (@{selected.username})</span>}
               </div>
 
               <div>
@@ -477,7 +480,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               <h2 id="decline-title">Decline Registration</h2>
               <p>
                 Please provide a reason for declining{" "}
-                <strong>{selected.fullName}</strong>'s application.
+                <strong>{selected.fullName}</strong>{selected.username && <span> (@{selected.username})</span>}'s application.
               </p>
             </div>
 

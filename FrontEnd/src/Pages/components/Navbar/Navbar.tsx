@@ -2,7 +2,6 @@ import {
   NavLink,
   Link,
   useNavigate,
-  useLocation,
   type NavLinkRenderProps,
 } from "react-router-dom";
 
@@ -13,6 +12,7 @@ import logo from "../../../assets/logo.png";
 type CurrentUser = {
   id: number;
   username: string;
+  avatar?: string;
   isHost: boolean;
 };
 
@@ -24,10 +24,6 @@ function Navbar() {
   const [user, setUser] = useState<CurrentUser | null>(null);
 
   const accountRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
-
-  const isHostArea =
-    location.pathname === "/host" || location.pathname.startsWith("/host/");
   const hostActive = user?.isHost === true;
 
   const homePath = hostActive ? "/host" : "/";
@@ -161,7 +157,9 @@ function Navbar() {
               onClick={() => setAccountOpen(!accountOpen)}
             >
               <span className="account-avatar" aria-hidden="true">
-                {user ? (
+                {user?.avatar ? (
+                  <img src={user.avatar} alt="" style={{width: 40, height: 40, objectFit: "cover", borderRadius: "50%"}} />
+                ) : user ? (
                   initials
                 ) : (
                   <svg
@@ -179,10 +177,6 @@ function Navbar() {
                   </svg>
                 )}
               </span>
-
-              <span className="account-name">
-                {user?.username || "Account"}
-              </span>
             </button>
 
             {/* Dropdown */}
@@ -194,11 +188,9 @@ function Navbar() {
                       Signed in as <strong>{user.username}</strong>
                     </span>
 
-                    {user.isHost && (
-                      <Link role="menuitem" to="/host" onClick={closeMenus}>
-                        Host Dashboard
-                      </Link>
-                    )}
+                    <Link role="menuitem" to="/profile" onClick={closeMenus}>
+                      Profile
+                    </Link>
 
                     <button
                       type="button"
@@ -231,7 +223,9 @@ function Navbar() {
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
           >
-            ☰
+            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18 M3 12h18 M3 19h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
       </div>

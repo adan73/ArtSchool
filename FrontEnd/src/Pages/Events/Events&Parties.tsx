@@ -22,7 +22,11 @@ export default function Events({
   hostLayout = false,
 }: EventsProps) {
   if (editMode) {
-    return <EventsHost />;
+    return (
+      <div className="events-page">
+        <EventsHost />
+      </div>
+    );
   }
 
   return <EventsVisitor hostLayout={hostLayout} />;

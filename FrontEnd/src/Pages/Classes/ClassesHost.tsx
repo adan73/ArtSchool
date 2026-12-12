@@ -1,3 +1,4 @@
+import ClassRoster from "./ClassRoster";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import {
@@ -47,7 +48,8 @@ export default function ClassesHost() {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ClassInput>(blank());
   const [classToDelete, setClassToDelete] = useState<ArtClass | null>(null);
-const [showRequests, setShowRequests] = useState(false);
+  const [showRequests, setShowRequests] = useState(false);
+  const [rosterId, setRosterId] = useState<number | null>(null);
   const formRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -202,10 +204,23 @@ const [showRequests, setShowRequests] = useState(false);
       (item) => item.maxStudents != null && item.enrolledStudents != null,
     );
 
+  const rosterClass = classes.find(item => item.id === rosterId);
+  if (rosterClass) {
+    return (
+      <div className="classes-host">
+        <ClassRoster current={rosterClass} classes={classes} refresh={refresh}
+          onBack={() => setRosterId(null)} />
+      </div>
+    );
+  }
+
   if (showRequests) {
     return (
       <div className="classes-host">
-        <ClassRequests onBack={() => setShowRequests(false)} />
+        <ClassRequests onBack={() => {
+          setShowRequests(false);
+          refresh().catch(() => setError("Could not refresh class capacities."));
+        }} />
       </div>
     );
   }
@@ -545,6 +560,9 @@ const [showRequests, setShowRequests] = useState(false);
               </div>
 
               <div className="classes-host-actions">
+                <button type="button" disabled={busy} onClick={() => setRosterId(artClass.id)}>
+                  Students
+                </button>
                 <button
                   type="button"
                   disabled={busy}

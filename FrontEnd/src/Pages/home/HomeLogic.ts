@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 
-const API_URL = "http://localhost:8080";
+import { defaults, type Settings } from "./HomeSettings";
 
 
 export interface Artwork {
@@ -73,126 +72,57 @@ function sortNewest<T extends {
   });
 }
 
+
+function selected<T extends { id: number }>(items: T[], ids: number[], fallback: T[]) {
+  const matches = ids.flatMap(id => items.filter(item => item.id === id));
+  return matches.length ? matches : fallback;
+}
+
 function useHomeLogic() {
   const [imageOpen, setImageOpen] = useState(false);
-
+  const [settings, setSettings] = useState<Settings>(defaults);
   const [artists, setArtists] = useState<Artist[]>([]);
-  const [featuredArtwork, setFeaturedArtwork] =
-    useState<(Artwork & { artistName: string }) | null>(null);
-
-  const [latestNews, setLatestNews] =
-    useState<News | null>(null);
-
-  const [latestEvent, setLatestEvent] =
-    useState<Event | null>(null);
-
-  const [shopProducts, setShopProducts] =
-    useState<ShopProduct[]>([]);
-
+  const [news, setNews] = useState<News[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [products, setProducts] = useState<ShopProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const openImage = () => setImageOpen(true);
-  const closeImage = () => setImageOpen(false);
+  const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
-
-    async function fetchData<T>(endpoint: string): Promise<T> {
-      const response = await fetch(`${API_URL}${endpoint}`, {
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to load ${endpoint}`);
+    async function load<T>(path: string, update: (data: T) => void) {
+      try {
+        const response = await fetch("/api/" + path, { signal: controller.signal });
+        if (!response.ok) throw new Error();
+        if (response.status !== 204) update(await response.json());
+      } catch {
+        if (!controller.signal.aborted) setErrors(old => [...old, path]);
       }
-
-      return response.json() as Promise<T>;
     }
-
-    async function loadHomepage() {
-      setLoading(true);
-      setError(null);
-
-      const results = await Promise.allSettled([
-        fetchData<Artist[]>("/api/Artists"),
-        fetchData<News[]>("/api/news"),
-        fetchData<Event[]>("/api/events"),
-        fetchData<ShopProduct[]>("/api/shop/latest"),
-      ]);
-
-      if (controller.signal.aborted) return;
-
-      const [artistsResult, newsResult, eventsResult, shopResult] =
-        results;
-
-      const errors: string[] = [];
-
-      if (artistsResult.status === "fulfilled") {
-        const artistList = artistsResult.value;
-        setArtists(artistList);
-
-        const allArtworks = artistList.flatMap((artist) =>
-          (artist.artworks ?? []).map((artwork) => ({
-            ...artwork,
-            artistName: artist.fullName,
-          }))
-        );
-
-        setFeaturedArtwork(
-          sortNewest(allArtworks)[0] ?? null
-        );
-      } else {
-        errors.push("artists");
-      }
-
-      if (newsResult.status === "fulfilled") {
-        setLatestNews(
-          sortNewest(newsResult.value)[0] ?? null
-        );
-      } else {
-        errors.push("news");
-      }
-
-      if (eventsResult.status === "fulfilled") {
-        setLatestEvent(
-          sortNewest(eventsResult.value)[0] ?? null
-        );
-      } else {
-        errors.push("events");
-      }
-
-      if (shopResult.status === "fulfilled") {
-        setShopProducts(shopResult.value.slice(0, 4));
-      } else {
-        errors.push("shop");
-      }
-
-      if (errors.length > 0) {
-        setError(
-          `Could not load: ${errors.join(", ")}`
-        );
-      }
-
-      setLoading(false);
-    }
-
-    loadHomepage();
-
+    Promise.all([
+      load<Settings>("home", setSettings),
+      load<Artist[]>("Artists", setArtists),
+      load<News[]>("news", items => setNews(sortNewest(items))),
+      load<Event[]>("events", items => setEvents(sortNewest(items))),
+      load<ShopProduct[]>("shop", items => setProducts(sortNewest(items))),
+    ]).then(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
     return () => controller.abort();
   }, []);
 
+  const paintings = sortNewest(artists.flatMap(artist =>
+    (artist.artworks ?? []).filter(a => a.artImage).map(a => ({ ...a, artistName: artist.fullName }))
+  ));
   return {
-    imageOpen,
-    openImage,
-    closeImage,
-    artists,
-    featuredArtwork,
-    latestNews,
-    latestEvent,
-    shopProducts,
-    loading,
-    error,
+    settings, setSettings, loading, errors,
+    catalog: { paintings, artists, news, events, products },
+    imageOpen, openImage: () => setImageOpen(true), closeImage: () => setImageOpen(false),
+    artists: selected(artists, settings.artists, artists),
+    featuredArtwork: paintings.find(a => a.id === settings.painting) ?? paintings[0],
+    latestNews: news.find(n => n.id === settings.news) ?? news[0],
+    latestEvent: events.find(e => e.id === settings.event) ?? events[0],
+    shopProducts: selected(products, settings.products, products.slice(0, 4)),
   };
 }
 

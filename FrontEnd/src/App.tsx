@@ -1,3 +1,4 @@
+import ProfilePage from "./Pages/Auth/ProfilePage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./Pages/home/HomePage";
@@ -22,6 +23,7 @@ function App() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/students" element={<Students />} />
 
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route

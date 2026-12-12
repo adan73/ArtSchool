@@ -1,3 +1,5 @@
+.host-toolbar + .homepage .home > .home-slider:first-child { margin-top: 0; }
+
 .homepage{
   background-color: #e9e7e7f9;
   min-height: 100vh;}

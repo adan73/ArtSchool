@@ -1,0 +1,76 @@
+body:has(.home-editor) {
+  background-color: #F1EFED;
+}
+
+.home-editor {
+  width: min(94%, 960px);
+  margin: 32px auto;
+  color: #282429;
+  line-height: 1.5;
+  text-align: left;
+}
+.home-editor * { box-sizing: border-box; }
+.home-editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.home-editor section, .home-editor .he-actions {
+  background: white;
+  padding: clamp(16px, 3vw, 30px);
+  margin: 20px 0;
+  border: 1px solid #ded9d3;
+  border-radius: 16px;
+}
+.home-editor h2 { margin: 0 0 14px; }
+.home-editor h3 { margin-top: 24px; }
+.home-editor label { display: block; margin: 10px 0; font-weight: 600; }
+.home-editor :is(input:not([type=checkbox]), select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  font: inherit;
+  font-weight: 400;
+  background: #faf9f7;
+  border: 1px solid #ccc6be;
+  border-radius: 8px;
+  color: inherit;
+}
+.home-editor input[type=checkbox] { accent-color: #235449; }
+.home-editor article {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid #ded9d3;
+}
+.home-editor img { width: 100%; aspect-ratio: 2; object-fit: cover; border-radius: 10px; }
+.home-editor .he-options, .home-editor .he-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.home-editor button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 0;
+  background: #eeeae5;
+  color: #292425;
+  cursor: pointer;
+  font: inherit;
+}
+.home-editor button:disabled { opacity: .45; cursor: default; }
+.home-editor button:hover:enabled { filter: brightness(.93); }
+.home-editor button[type=submit] { background: #235449; color: white; }
+.home-editor .he-actions { position: sticky; bottom: 8px; box-shadow: 0 4px 20px #0001; padding: 14px; }
+.home-editor .he-actions span { margin-right: auto; }
+.home-announcement {
+  background: #235449;
+  color: white;
+  text-align: center;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+@media (max-width: 650px) {
+  .home-editor article { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .home-editor .he-actions span { width: 100%; }
+}

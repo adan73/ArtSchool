@@ -16,7 +16,11 @@ export default function NewsPage({
   hostLayout = false,
 }: NewsProps) {
   if (editMode) {
-    return <NewsHost />;
+    return (
+      <div className="news-page">
+        <NewsHost />
+      </div>
+    );
   }
 
   return <NewsVisitor hostLayout={hostLayout} />;

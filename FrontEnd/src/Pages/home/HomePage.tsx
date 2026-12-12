@@ -1,3 +1,4 @@
+import HomeHostPage from "./HomeHostPage";
 import Navbar from "../components/Navbar/Navbar";
 import HomeSlider from "../components/HomeSlider/HomeSlider";
 import Footer from "../components/Footer/Footer";
@@ -22,42 +23,46 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     latestEvent,
     shopProducts,
     loading,
-    error,
+    settings, setSettings, catalog, errors,
   } = useHomeLogic();
 
   const featuredImage = featuredArtwork?.artImage;
-  const shopFailed =
-    error?.split(": ")[1]?.split(", ").includes("shop") ?? false;
+  const shopFailed = errors.includes("shop");
+  const show = (key: string) => !settings.hidden.includes(key);
+  if (loading && !editMode) return <>{!hostLayout && <Navbar />}<main className="homepage" aria-busy="true" /></>;
+  if (editMode) {
+    if (loading) return <main className="homepage" aria-busy="true" />;
+    if (errors.includes("home")) return <p role="alert">Could not load homepage settings. Refresh to retry.</p>;
+    return <HomeHostPage settings={settings} onSave={setSettings} catalog={catalog} errors={errors} />;
+  }
 
   return (
     <div className="homepage">
       {!hostLayout && <Navbar />}
       <main className="home">
-        <HomeSlider />
+        {show("banner") && settings.announcement && <p className="home-announcement">{settings.announcement}</p>}
+        {show("slider") && settings.slides.length > 0 && <HomeSlider slides={settings.slides} />}
 
-        <section className="classes-box">
-          <div className="classes-preview">
-            <h2>Find the right class for you</h2>
+        {(show("classes") || show("painting")) && <section className="classes-box">
+          {show("classes") && <div className="classes-preview">
+            <h2>{settings.heading}</h2>
 
             <p className="classes-description">
-              We offer creative art classes for children, teenagers, and adults,
-              as well as programs for students preparing for college. With
-              options in drawing, painting, and more, there's a place for
-              everyone to create, learn, and develop their skills.
+              {settings.description}
             </p>
 
             <div className="classes-buttons">
               <Link to="/classes" className="classes-btn">
-                Explore Classes
+                {settings.explore}
               </Link>
 
               <Link to="/signup" className="classes-btn secondary">
-                Sign Up
+                {settings.signup}
               </Link>
             </div>
-          </div>
+          </div>}
 
-          <div className="classes-image">
+          {show("painting") && <div className="classes-image">
             {featuredImage ? (
               <>
                 <img
@@ -67,8 +72,8 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
                 />
 
                 <p className="Artist_of_the_month">
-                  Latest Painting: {featuredArtwork.artName}
-                  {" — "}
+                  {settings.painting === featuredArtwork.id ? "Featured" : "Latest"} Painting: {featuredArtwork.artName}
+                  {" - "}
                   {featuredArtwork.artistName}
                 </p>
               </>
@@ -82,7 +87,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
                 </p>
               </>
             )}
-          </div>
+          </div>}
 
           {imageOpen && (
             <div className="image-modal" onClick={closeImage}>
@@ -92,7 +97,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
                 onClick={closeImage}
                 aria-label="Close image"
               >
-                ×
+                x
               </button>
 
               <img
@@ -102,12 +107,12 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
               />
             </div>
           )}
-        </section>
+        </section>}
 
-        <ArtistsLine artists={artists} />
+        {show("artists") && <ArtistsLine artists={artists} />}
 
-        <section className="home-news-section">
-          <h2 className="home-news-title">Latest News</h2>
+        {show("news") && <section className="home-news-section">
+          <h2 className="home-news-title">{latestNews && settings.news === latestNews.id ? "Featured News" : "Latest News"}</h2>
 
           {latestNews ? (
             <div className="home-news-card">
@@ -132,10 +137,10 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
           ) : (
             <p>{loading ? "Loading news..." : "No news available yet."}</p>
           )}
-        </section>
+        </section>}
 
         {/* LATEST EVENT */}
-        <section className="events-section">
+        {show("event") && <section className="events-section">
           <h2 className="events-title">Events for everyone</h2>
 
           <div className="events-info">
@@ -156,10 +161,10 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
               View the Calendar
             </Link>
           </div>
-        </section>
+        </section>}
 
         {/* SHOP PRODUCTS */}
-        <section className="store-preview">
+        {show("shop") && <section className="store-preview">
           <h2>Visit Our Art Store</h2>
 
           {loading ? (
@@ -176,7 +181,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
 
                   <div className="store-product-info">
                     <h3>{product.name}</h3>
-                    <p>₪{product.price}</p>
+                    <p>?{product.price}</p>
                   </div>
                 </div>
               ))}
@@ -191,7 +196,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
           <Link to="/shop" className="store-preview-button">
             Visit Store
           </Link>
-        </section>
+        </section>}
       </main>
 
       <Footer />

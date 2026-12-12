@@ -1,4 +1,3 @@
-
 package com.artschool.backend.controller;
 
 import com.artschool.backend.model.ClassRequest;
@@ -39,6 +38,12 @@ public ClassRequestController(
     this.jdbcTemplate = jdbcTemplate;
     this.emailService = emailService;
 }
+    private void requireHost(Long id) {
+        if (id == null || !Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "select exists(select 1 from users where id = ? and is_host = true)", Boolean.class, id)))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    }
+
     public record SubmitRequest(
         String fullName,
         Integer age,
@@ -63,6 +68,7 @@ public ClassRequestController(
         String notes,
         String status,
         String declineReason,
+        String username,
         LocalDateTime createdAt
     ) {}
 
@@ -95,14 +101,19 @@ public ClassRequestController(
             request.getNotes(),
             request.getStatus(),
             request.getDeclineReason(),
+            request.getAccountId() == null ? null : jdbcTemplate.queryForList(
+                "select username from users where id = ?", String.class, request.getAccountId()
+            ).stream().findFirst().orElse(null),
             request.getCreatedAt()
         );
     }
 
     // VISITOR: Submit a registration request
+    @Transactional
     @PostMapping("/{classId}/requests")
     public ResponseEntity<RequestResponse> submit(
         @PathVariable Long classId,
+        @SessionAttribute(value = "userId", required = false) Long accountId,
         @RequestBody SubmitRequest input
     ) {
         getClassName(classId);
@@ -133,6 +144,18 @@ public ClassRequestController(
 
         ClassRequest request = new ClassRequest();
 
+        if (accountId != null) {
+            jdbcTemplate.queryForObject("select id from users where id = ? for update", Long.class, accountId);
+            if (!jdbcTemplate.queryForList("""
+                    select class_id from class_requests
+                    where account_id = ? and class_id = ? and status in ('PENDING','ACCEPTED')
+                    union all
+                    select class_id from class_students where user_id = ? and class_id = ?
+                    """, Long.class, accountId, classId, accountId, classId).isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Already registered for this class");
+            }
+            request.setAccountId(accountId);
+        }
         request.setClassId(classId);
         request.setFullName(input.fullName().trim());
         request.setAge(input.age());
@@ -173,7 +196,8 @@ return ResponseEntity
 
 // HOST: View all registration requests
 @GetMapping("/requests")
-    public List<RequestResponse> getAllRequests() {
+    public List<RequestResponse> getAllRequests(@SessionAttribute(value = "userId", required = false) Long accountId) {
+        requireHost(accountId);
         return requestRepository
             .findAllByOrderByCreatedAtDesc()
             .stream()
@@ -184,8 +208,10 @@ return ResponseEntity
     // HOST: View requests for a specific class
     @GetMapping("/{classId}/requests")
     public List<RequestResponse> getClassRequests(
+        @SessionAttribute(value = "userId", required = false) Long accountId,
         @PathVariable Long classId
     ) {
+        requireHost(accountId);
         getClassName(classId);
 
         return requestRepository
@@ -199,10 +225,12 @@ return ResponseEntity
     @PatchMapping("/{classId}/requests/{requestId}/status")
     @Transactional
     public RequestResponse updateStatus(
+        @SessionAttribute(value = "userId", required = false) Long accountId,
         @PathVariable Long classId,
         @PathVariable Long requestId,
         @RequestBody StatusRequest input
     ) {
+        requireHost(accountId);
         if (
             input == null ||
             input.status() == null ||
@@ -214,6 +242,13 @@ return ResponseEntity
                 "Status must be ACCEPTED or DECLINED"
             );
         }
+
+        // Match the account-before-class lock order used by account deletion.
+        jdbcTemplate.queryForList("""
+            select id from users where id = (
+              select account_id from class_requests where id = ? and class_id = ?
+            ) for update
+            """, Long.class, requestId, classId);
 
         // Lock the class row while making a decision.
         // This prevents two requests from taking the last seat.
@@ -275,6 +310,14 @@ return ResponseEntity
                 );
             }
 
+            if (request.getAccountId() != null) {
+                try {
+                    jdbcTemplate.update("insert into class_students (class_id, user_id) values (?, ?)",
+                            classId, request.getAccountId());
+                } catch (org.springframework.dao.DuplicateKeyException duplicate) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Already enrolled");
+                }
+            }
             request.setStatus("ACCEPTED");
             request.setDeclineReason(null);
 

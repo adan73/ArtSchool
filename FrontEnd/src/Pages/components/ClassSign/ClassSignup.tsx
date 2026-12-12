@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "./ClassSignup.css";
 
@@ -14,15 +15,6 @@ interface ClassSignupProps {
   registeredCount: number;
 }
 
-interface SignupData {
-  className: string;
-  fullName: string;
-  age: number;
-  phone: string;
-  email: string;
-  notes: string;
-}
-
 export default function ClassSignup({
   classId,
   name,
@@ -36,6 +28,7 @@ export default function ClassSignup({
   registeredCount,
 }: ClassSignupProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [registeredAs, setRegisteredAs] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -96,10 +89,15 @@ export default function ClassSignup({
         body: JSON.stringify(signupData),
       });
 
+      if (response.status === 409) {
+        throw new Error("You already have a request or enrollment for this class. Check My classes in your profile.");
+      }
       if (!response.ok) {
         throw new Error("Could not submit your request. Please try again.");
       }
 
+      const result = await response.json();
+      setRegisteredAs(result.username ?? null);
       setSubmitted(true);
     } catch (error) {
       setSubmitError(
@@ -115,7 +113,7 @@ export default function ClassSignup({
       <div className="class-signup-area">
         <span className={`class-spots ${isFull ? "full" : ""}`}>
           {isFull
-            ? `${registeredCount}/${capacity} — Class full`
+            ? `${registeredCount}/${capacity} - Class full`
             : `${registeredCount}/${capacity} spots filled  `}
         </span>
 
@@ -127,14 +125,14 @@ export default function ClassSignup({
         >
           {isFull ? "Class Full" : "Sign Up"}
 
-          {!isFull && <span>→</span>}
+          {!isFull && <span>&rarr;</span>}
         </button>
       </div>
 
       {isOpen && (
         <div className="signup-overlay" onMouseDown={closeModal}>
           <div
-            className="signup-modal"
+            className={submitted ? "signup-modal signup-confirm" : "signup-modal"}
             role="dialog"
             aria-modal="true"
             aria-labelledby="signup-title"
@@ -146,7 +144,7 @@ export default function ClassSignup({
               onClick={closeModal}
               aria-label="Close signup form"
             >
-              ×
+              x
             </button>
 
             {!submitted ? (
@@ -183,7 +181,7 @@ export default function ClassSignup({
                   </div>
 
                   <div className="signup-detail">
-                    <strong>₪{price}</strong>
+                    <strong>&#8362;{price}</strong>
                     <span>Total price</span>
                   </div>
                 </div>
@@ -193,12 +191,12 @@ export default function ClassSignup({
                 <form className="signup-form" onSubmit={handleSubmit}>
                   <div className="signup-form-row">
                     <label>
-                      <span>Full Name *</span>
+                      <span>Student full name *</span>
 
                       <input
                         type="text"
                         name="fullName"
-                        placeholder="Your full name"
+                        placeholder="Student full name"
                         required
                       />
                     </label>
@@ -249,10 +247,9 @@ export default function ClassSignup({
                     />
                   </label>
 
-                  <button type="submit" className="signup-submit">
-                    <span>Sign Up</span>
-
-                    <span>₪{price}</span>
+                  {submitError && <p role="alert" style={{color:"#b33b31"}}>{submitError}</p>}
+                  <button type="submit" className="signup-submit" disabled={submitting}>
+                    Sign Up
                   </button>
 
                   <p className="signup-note">
@@ -262,30 +259,18 @@ export default function ClassSignup({
               </>
             ) : (
               <div className="signup-success">
-                <div className="signup-success-icon">✓</div>
-
-                <p className="signup-eyebrow">REGISTRATION RECEIVED</p>
-
-                <h2>Thank you!</h2>
-
-                <p>
-                  Your registration request for <strong>{name}</strong> has been
-                  received.
-                </p>
-
-                <p>We'll contact you soon to confirm your place.</p>
-                {submitError && (
-                  <p role="alert" style={{ color: "#b33b31" }}>
-                    {submitError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="signup-submit"
-                  disabled={submitting || isFull}
-                >
-                  <span>{submitting ? "Sending Request..." : "Sign Up Successful"}</span>
-                </button>
+                <div className="signup-success-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </div>
+                <h2 id="signup-title">Request received</h2>
+                <p>Thanks for signing up for <strong>{name}</strong>. We'll contact you soon to confirm your place.</p>
+                {registeredAs && <small>Submitted as @{registeredAs}</small>}
+                <div className="signup-confirm-actions">
+                  {registeredAs && <Link to="/profile" state={{ openClasses: true }}>View my classes</Link>}
+                  <button type="button" autoFocus onClick={closeModal}>Done</button>
+                </div>
               </div>
             )}
           </div>

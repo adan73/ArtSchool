@@ -1,4 +1,3 @@
-
 package com.artschool.backend.controller;
 
 import com.artschool.backend.model.User;
@@ -54,6 +53,8 @@ public class AuthController {
             String email,
             String firstName,
             String lastName,
+            String avatar,
+            java.time.OffsetDateTime createdAt,
             boolean isHost
     ) {
         public static UserResponse from(User user) {
@@ -63,6 +64,8 @@ public class AuthController {
                 user.getEmail(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getAvatar(),
+                user.getCreatedAt(),
                 user.isHost()
             );
         }
@@ -243,6 +246,56 @@ public class AuthController {
                     .status(HttpStatus.UNAUTHORIZED)
                     .build();
             });
+    }
+
+    public record ProfileUpdate(String username, String email, String firstName,
+                                String lastName, String currentPassword, String avatar) {}
+
+    @PutMapping("/me")
+    public ResponseEntity<?> updateProfile(
+            @SessionAttribute(value = "userId", required = false) Long id,
+            @RequestBody ProfileUpdate input) {
+        User user = id == null ? null : users.findById(id).orElse(null);
+        if (user == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+        String username = input.username() == null ? "" : input.username().trim();
+        String email = input.email() == null ? "" : input.email().trim().toLowerCase(Locale.ROOT);
+        String first = input.firstName() == null ? "" : input.firstName().trim();
+        String last = input.lastName() == null ? "" : input.lastName().trim();
+        if (username.isBlank() || username.length() > 50 || first.length() > 100
+                || last.length() > 100 || email.length() > 255 || !email.matches("[^\\s@]+@[^\\s@]+")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Check your username, email and name lengths."));
+        }
+
+        boolean changingEmail = !email.equalsIgnoreCase(user.getEmail());
+        if (changingEmail && (input.currentPassword() == null
+                || !encoder.matches(input.currentPassword(), user.getPasswordHash()))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Check your current password to change your email."));
+        }
+        if ((changingEmail && users.existsByEmailIgnoreCase(email))
+                || (!username.equalsIgnoreCase(user.getUsername()) && users.existsByUsernameIgnoreCase(username))) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "That username or email is already in use."));
+        }
+        if (input.avatar() != null) {
+            String image = input.avatar();
+            if (!image.isEmpty() && (image.length() > 300000 || !image.startsWith("data:image/jpeg;base64,/9j/")
+                    || !image.substring(23).matches("[A-Za-z0-9+/]+=*"))) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Choose a smaller profile photo."));
+            }
+            user.setAvatar(image.isEmpty() ? null : image);
+        }
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setFirstName(first);
+        user.setLastName(last);
+        try {
+            return ResponseEntity.ok(UserResponse.from(users.saveAndFlush(user)));
+        } catch (org.springframework.dao.DataIntegrityViolationException conflict) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "That username or email is already in use."));
+        }
     }
 
     // LOGOUT

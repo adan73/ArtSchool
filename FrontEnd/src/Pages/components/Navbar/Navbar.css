@@ -132,14 +132,6 @@
   font-weight: 700;
   font-size: 14px;
 }
-.account-name {
-  font-size: 14px;
-  font-weight: 600;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .account-dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -184,9 +176,6 @@
 @media (max-width: 768px) {
   .navbar-actions {
     margin-left: auto;
-  }
-  .account-name {
-    display: none;
   }
   .navbar-links {
     order: 3;

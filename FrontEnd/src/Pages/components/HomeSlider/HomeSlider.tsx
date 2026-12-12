@@ -2,38 +2,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./HomeSlider.css";
 
-import workshopImage from "../../../assets/workshop.jpg";
-import galleryImage from "../../../assets/gallery.jpg";
-import newsImage from "../../../assets/news.jpg";
+import { slideImage, type Slide } from "../../home/HomeSettings";
 
-const slides = [
-  {
-    image: workshopImage,
-    title: "Art Workshops",
-    description: "Discover our upcoming workshops and create something new.",
-    buttonText: "View Workshops",
-    link: "/classes",
-  },
-  {
-    image: galleryImage,
-    title: "Student Gallery",
-    description: "Explore artwork and projects created by our students.",
-    buttonText: "View Gallery",
-    link: "/students",
-  },
-  {
-    image: newsImage,
-    title: "Latest News",
-    description: "See the latest news and updates from our art school.",
-    buttonText: "Read More",
-    link: "/news",
-  },
-];
-
-function HomeSlider() {
+function HomeSlider({ slides }: { slides: Slide[] }) {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    if (slides.length < 2) return;
     const timer = setInterval(() => {
       setCurrentSlide((current) =>
         current === slides.length - 1 ? 0 : current + 1
@@ -41,7 +16,7 @@ function HomeSlider() {
     }, 5000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   return (
     <section className="home-slider">
@@ -57,7 +32,7 @@ function HomeSlider() {
 
             <img
               className="slider-image"
-              src={slide.image}
+              src={slideImage(slide.image)}
               alt={slide.title}
             />
 
