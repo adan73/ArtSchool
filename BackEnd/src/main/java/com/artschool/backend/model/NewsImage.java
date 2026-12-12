@@ -1,5 +1,7 @@
+
 package com.artschool.backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -10,14 +12,18 @@ public class NewsImage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "image_url")
+    @Column(name = "image_url", nullable = false)
     private String imageUrl;
 
-    @Column(name = "image_order")
+    @Column(name = "image_order", nullable = false)
     private Integer imageOrder;
 
-    public NewsImage() {
-    }
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "news_id", nullable = false)
+    @JsonIgnore
+    private News news;
+
+    public NewsImage() {}
 
     public Long getId() {
         return id;
@@ -27,7 +33,23 @@ public class NewsImage {
         return imageUrl;
     }
 
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public Integer getImageOrder() {
         return imageOrder;
+    }
+
+    public void setImageOrder(Integer imageOrder) {
+        this.imageOrder = imageOrder;
+    }
+
+    public News getNews() {
+        return news;
+    }
+
+    public void setNews(News news) {
+        this.news = news;
     }
 }

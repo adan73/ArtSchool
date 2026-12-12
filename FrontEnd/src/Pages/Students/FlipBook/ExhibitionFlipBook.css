@@ -1,0 +1,137 @@
+
+.exhibition-flipbook {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 30px 0 40px;
+}
+
+.flipbook-stage {
+  width: 100%;
+  min-height: 440px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.flipbook-book {
+  margin: 0 auto;
+}
+
+.flipbook-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fffdf9;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #e9e1d8;
+}
+
+.flipbook-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
+}
+
+.flipbook-page-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #998578;
+  font-size: 14px;
+}
+
+.flipbook-page-number {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #8b786b;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.flipbook-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.flipbook-controls button {
+  padding: 10px 18px;
+  border: 1px solid #c6a891;
+  border-radius: 8px;
+  background: #fffaf6;
+  color: #6b4330;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.flipbook-controls button:hover:not(:disabled) {
+  background: #f0e4d9;
+}
+
+.flipbook-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.flipbook-controls span {
+  font-size: 14px;
+  color: #6b4330;
+  font-weight: 600;
+}
+
+.flipbook-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: #8b786b;
+  font-size: 13px;
+}
+
+.flipbook-footer p {
+  margin: 0;
+}
+
+.flipbook-footer a {
+  color: #a45e3c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .exhibition-flipbook {
+    padding: 15px 0 25px;
+    gap: 16px;
+  }
+
+  .flipbook-stage {
+    min-height: 280px;
+  }
+
+  .flipbook-controls {
+    gap: 12px;
+  }
+
+  .flipbook-controls button {
+    padding: 8px 12px;
+  }
+}
+.flipbook-stage {
+  overflow: hidden;
+}

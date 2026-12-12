@@ -1,4 +1,3 @@
-
 export interface Artwork {
   id: number;
   artName: string;
@@ -17,10 +16,20 @@ export interface ArtistsPost {
   artworks: Artwork[];
 }
 
+export function artistImageUrl(url: string | null | undefined): string {
+  if (!url) return "";
+
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  return `http://localhost:8080${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
 export async function getArtists(): Promise<ArtistsPost[]> {
-  const response = await fetch(
-    "http://localhost:8080/api/Artists"
-  );
+  const response = await fetch("/api/Artists", {
+    credentials: "include",
+  });
 
   if (!response.ok) {
     throw new Error("Failed to load artists");
@@ -31,10 +40,13 @@ export async function getArtists(): Promise<ArtistsPost[]> {
   return data.map((artist) => ({
     id: artist.id,
     fullName: artist.fullName,
-    profileImage: artist.profileImage,
+    profileImage: artistImageUrl(artist.profileImage),
     specialization: artist.specialization,
     bio: artist.bio,
     createdAt: artist.createdAt,
-    artworks: artist.artworks ?? [],
+    artworks: (artist.artworks ?? []).map((artwork) => ({
+      ...artwork,
+      artImage: artistImageUrl(artwork.artImage),
+    })),
   }));
 }

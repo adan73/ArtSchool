@@ -1,11 +1,10 @@
-
 package com.artschool.backend.model;
 
-
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -29,17 +28,22 @@ public class Artist {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    
     @JsonManagedReference
     @OneToMany(
-       mappedBy = "artist",
-       cascade = CascadeType.ALL,
-       orphanRemoval = true
+        mappedBy = "artist",
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
     )
-    private List<ArtistArtwork> artworks;
-
+    private List<ArtistArtwork> artworks = new ArrayList<>();
 
     public Artist() {}
+
+    @PrePersist
+    public void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 
     public Integer getId() {
         return id;
@@ -95,5 +99,15 @@ public class Artist {
 
     public void setArtworks(List<ArtistArtwork> artworks) {
         this.artworks = artworks;
+    }
+
+    public void addArtwork(ArtistArtwork artwork) {
+        artworks.add(artwork);
+        artwork.setArtist(this);
+    }
+
+    public void removeArtwork(ArtistArtwork artwork) {
+        artworks.remove(artwork);
+        artwork.setArtist(null);
     }
 }

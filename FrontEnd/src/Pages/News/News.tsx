@@ -1,14 +1,33 @@
+
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import NewsBox from "../components/NewsBox/NewsBox";
 import { getNews, type NewsPost } from "../News/NewsLogic";
 import "./News.css";
+import NewsHost from "./NewsHost";
 
-function News() {
+type NewsProps = {
+  editMode?: boolean;
+  hostLayout?: boolean;
+};
+export default function NewsPage({
+  editMode = false,
+  hostLayout = false,
+}: NewsProps) {
+  if (editMode) {
+    return <NewsHost />;
+  }
+
+  return <NewsVisitor hostLayout={hostLayout} />;
+}
+
+
+function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
   const [news, setNews] = useState<NewsPost[]>([]);
-
   const [currentPage, setCurrentPage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const NEWS_PER_PAGE = 6;
 
@@ -16,11 +35,13 @@ function News() {
 
   const visibleNews = news.slice(
     currentPage * NEWS_PER_PAGE,
-    (currentPage + 1) * NEWS_PER_PAGE,
+    (currentPage + 1) * NEWS_PER_PAGE
   );
 
   const nextPage = () => {
-    setCurrentPage((page) => Math.min(page + 1, totalPages - 1));
+    setCurrentPage((page) =>
+      Math.min(page + 1, totalPages - 1)
+    );
   };
 
   const previousPage = () => {
@@ -34,6 +55,10 @@ function News() {
       })
       .catch((error) => {
         console.error("Error loading news:", error);
+        setError("Failed to load news.");
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -46,20 +71,23 @@ function News() {
 
   return (
     <div className="news-page">
-      <Navbar />
+      {!hostLayout && <Navbar />}
 
       <main className="news-main">
         <section className="news-header">
           <h1>Art News</h1>
           <p>
-            Latest news about the art world. Stay tuned for the latest updates,
-            events, and announcements.
+            Latest news about the art world. Stay tuned for
+            the latest updates, events, and announcements.
           </p>
         </section>
 
         {/* News quick navigation */}
         {news.length > 0 && (
-          <nav className="news-navigation" aria-label="News quick navigation">
+          <nav
+            className="news-navigation"
+            aria-label="News quick navigation"
+          >
             <div className="news-navigation-header">
               <div>
                 <h2>Explore News</h2>
@@ -71,7 +99,10 @@ function News() {
               </span>
             </div>
 
-            <div key={currentPage} className="news-navigation-list">
+            <div
+              key={currentPage}
+              className="news-navigation-list"
+            >
               {visibleNews.map((post, index) => (
                 <button
                   key={post.id}
@@ -80,15 +111,19 @@ function News() {
                   onClick={() => scrollToNews(post.id)}
                 >
                   <span className="news-navigation-number">
-                    {String(currentPage * NEWS_PER_PAGE + index + 1).padStart(
-                      2,
-                      "0",
-                    )}
+                    {String(
+                      currentPage * NEWS_PER_PAGE + index + 1
+                    ).padStart(2, "0")}
                   </span>
 
-                  <span className="news-navigation-title">{post.title}</span>
+                  <span className="news-navigation-title">
+                    {post.title}
+                  </span>
 
-                  <span className="news-navigation-arrow" aria-hidden="true">
+                  <span
+                    className="news-navigation-arrow"
+                    aria-hidden="true"
+                  >
                     ↘
                   </span>
                 </button>
@@ -107,18 +142,25 @@ function News() {
                 </button>
 
                 <div className="news-navigation-dots">
-                  {Array.from({ length: totalPages }, (_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      className={`news-navigation-dot ${
-                        currentPage === index ? "active" : ""
-                      }`}
-                      onClick={() => setCurrentPage(index)}
-                      aria-label={`Go to page ${index + 1}`}
-                      aria-current={currentPage === index ? "page" : undefined}
-                    />
-                  ))}
+                  {Array.from(
+                    { length: totalPages },
+                    (_, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        className={`news-navigation-dot ${
+                          currentPage === index ? "active" : ""
+                        }`}
+                        onClick={() => setCurrentPage(index)}
+                        aria-label={`Go to page ${index + 1}`}
+                        aria-current={
+                          currentPage === index
+                            ? "page"
+                            : undefined
+                        }
+                      />
+                    )
+                  )}
                 </div>
 
                 <button
@@ -136,7 +178,13 @@ function News() {
 
         {/* News articles */}
         <section className="news-list">
-          {news.length === 0 ? (
+          {loading ? (
+            <p className="news-empty">Loading news...</p>
+          ) : error ? (
+            <p className="news-empty" role="alert">
+              {error}
+            </p>
+          ) : news.length === 0 ? (
             <p className="news-empty">No news yet.</p>
           ) : (
             news.map((post) => (
@@ -157,9 +205,7 @@ function News() {
         </section>
       </main>
 
-      <Footer />
+      {!hostLayout && <Footer />}
     </div>
   );
 }
-
-export default News;

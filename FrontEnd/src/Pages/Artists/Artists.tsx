@@ -2,38 +2,50 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import ArtistsBox from "../components/ArtistsBox/ArtistsBox";
-import { getArtists, type ArtistsPost } from "../Artists/ArtistsLogic";
+import { getArtists, type ArtistsPost } from "./ArtistsLogic";
+import ArtistsHost from "./ArtistsHost";
 import "./Artists.css";
 
-function Artists() {
-  const [Artists, setArtists] = useState<ArtistsPost[]>([]);
+type ArtistsProps = {
+  editMode?: boolean;
+  hostLayout?: boolean;
+};
+
+function Artists({
+  editMode = false,
+  hostLayout = false,
+}: ArtistsProps) {
+  const [artists, setArtists] = useState<ArtistsPost[]>([]);
 
   useEffect(() => {
+    if (editMode) return;
+
     getArtists()
-      .then((data) => {
-        setArtists(data);
-      })
+      .then(setArtists)
       .catch((error) => {
         console.error("Error loading Artists:", error);
       });
-  }, []);
+  }, [editMode]);
+
+  if (editMode) {
+    return <ArtistsHost />;
+  }
 
   return (
     <div className="Artists-page">
-      <Navbar />
+      {!hostLayout && <Navbar />}
 
       <main className="Artists-main">
         <section className="Artists-header">
           <h1>Artists</h1>
-
           <p>some words about artists idk</p>
         </section>
 
         <section className="Artists-list">
-          {Artists.length === 0 ? (
+          {artists.length === 0 ? (
             <p className="Artists-empty">No artists yet.</p>
           ) : (
-            Artists.map((artist) => (
+            artists.map((artist) => (
               <ArtistsBox
                 key={artist.id}
                 fullName={artist.fullName}
@@ -47,7 +59,7 @@ function Artists() {
         </section>
       </main>
 
-      <Footer />
+      {!hostLayout && <Footer />}
     </div>
   );
 }

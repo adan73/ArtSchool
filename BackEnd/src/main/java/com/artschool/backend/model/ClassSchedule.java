@@ -1,3 +1,4 @@
+
 package com.artschool.backend.model;
 
 import jakarta.persistence.*;
@@ -20,22 +21,35 @@ public class ClassSchedule {
     @Column(name = "end_time")
     private LocalTime endTime;
 
-    public ClassSchedule() {
+@ManyToOne(fetch = FetchType.LAZY)
+@JoinColumn(name = "class_id", nullable = false)
+@com.fasterxml.jackson.annotation.JsonIgnore
+private ArtClass artClass;
+
+public ArtClass getArtClass() {
+    return artClass;
+}
+
+public void setArtClass(ArtClass artClass) {
+    this.artClass = artClass;
+}
+
+    public ClassSchedule() {}
+
+    public Long getId() { return id; }
+
+    public String getDayOfWeek() { return dayOfWeek; }
+    public void setDayOfWeek(String dayOfWeek) {
+        this.dayOfWeek = dayOfWeek;
     }
 
-    public Long getId() {
-        return id;
+    public LocalTime getStartTime() { return startTime; }
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
     }
 
-    public String getDayOfWeek() {
-        return dayOfWeek;
-    }
-
-    public LocalTime getStartTime() {
-        return startTime;
-    }
-
-    public LocalTime getEndTime() {
-        return endTime;
+    public LocalTime getEndTime() { return endTime; }
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 }

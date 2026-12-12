@@ -1,0 +1,567 @@
+import { useEffect, useMemo, useState } from "react";
+import "./Classes.css";
+
+interface ClassRequest {
+  id: number;
+  classId: number;
+  className: string;
+  fullName: string;
+  age: number;
+  phone: string;
+  email: string;
+  notes: string;
+  status: "PENDING" | "ACCEPTED" | "DECLINED";
+  declineReason: string | null;
+  createdAt: string;
+}
+
+type Filter = "ALL" | "PENDING" | "ACCEPTED" | "DECLINED";
+
+interface ClassRequestsProps {
+  onBack: () => void;
+}
+
+export default function ClassRequests({ onBack }: ClassRequestsProps) {
+  const [requests, setRequests] = useState<ClassRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<Filter>("ALL");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [selected, setSelected] = useState<ClassRequest | null>(null);
+  const [showDeclineModal, setShowDeclineModal] = useState(false);
+  const [declineReason, setDeclineReason] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadRequests() {
+      try {
+        const response = await fetch("/api/classes/requests", {
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to load registration requests.");
+        }
+
+        const data: ClassRequest[] = await response.json();
+
+        if (active) {
+          setRequests(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Could not load requests.",
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRequests();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const pendingCount = requests.filter(
+    (request) => request.status === "PENDING",
+  ).length;
+
+  const acceptedCount = requests.filter(
+    (request) => request.status === "ACCEPTED",
+  ).length;
+
+  const declinedCount = requests.filter(
+    (request) => request.status === "DECLINED",
+  ).length;
+
+  const filteredRequests = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return requests
+      .filter((request) => {
+        const matchesFilter = filter === "ALL" || request.status === filter;
+
+        const matchesSearch =
+          !query ||
+          [
+            request.fullName,
+            request.className,
+            request.email,
+            request.phone,
+          ].some((value) => (value ?? "").toLowerCase().includes(query));
+
+        return matchesFilter && matchesSearch;
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+  }, [requests, search, filter]);
+
+  async function decideRequest(
+    request: ClassRequest,
+    status: "ACCEPTED" | "DECLINED",
+    reason = "",
+  ) {
+    if (busyId !== null) return;
+
+    setBusyId(request.id);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `/api/classes/${request.classId}/requests/${request.id}/status`,
+        {
+          method: "PATCH",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status,
+            declineReason: status === "DECLINED" ? reason : null,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        let message = "Failed to update request.";
+
+        if (response.status === 409) {
+          message = "This request was already decided, or the class is full.";
+        }
+
+        throw new Error(message);
+      }
+
+      const updated: ClassRequest = await response.json();
+
+      setRequests((previous) =>
+        previous.map((item) => (item.id === updated.id ? updated : item)),
+      );
+
+      setSelected(updated);
+      setShowDeclineModal(false);
+      setDeclineReason("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update request.",
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function formatDate(value: string) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? value
+      : date.toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+  }
+
+  return (
+    <div className="class-requests-page">
+      <button type="button" className="class-requests-back" onClick={onBack}>
+        <span aria-hidden="true">←</span>
+        Back to Classes
+      </button>
+
+      <header className="class-requests-page-header">
+        <div>
+          <span className="class-requests-eyebrow">CLASS MANAGEMENT</span>
+
+          <h1>Registration Requests</h1>
+
+          <p>
+            Review new applications, contact students, and manage class
+            registration requests.
+          </p>
+        </div>
+      </header>
+
+      <section className="class-requests-stats">
+        <div className="class-requests-stat">
+          <span>Total Requests</span>
+          <strong>{loading ? "—" : requests.length}</strong>
+          <small>All applications</small>
+        </div>
+
+        <div className="class-requests-stat">
+          <span>Pending</span>
+          <strong>{loading ? "—" : pendingCount}</strong>
+          <small>Waiting for a decision</small>
+        </div>
+
+        <div className="class-requests-stat">
+          <span>Accepted</span>
+          <strong>{loading ? "—" : acceptedCount}</strong>
+          <small>Students enrolled</small>
+        </div>
+
+        <div className="class-requests-stat">
+          <span>Declined</span>
+          <strong>{loading ? "—" : declinedCount}</strong>
+          <small>Applications declined</small>
+        </div>
+      </section>
+
+      <section className="class-requests-content">
+        <div className="class-requests-toolbar">
+          <div>
+            <h2>All Applications</h2>
+            <p>{filteredRequests.length} requests shown</p>
+          </div>
+
+          <div className="class-requests-tools">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search name, class, email..."
+              aria-label="Search requests"
+            />
+
+            <select
+              value={filter}
+              onChange={(event) => setFilter(event.target.value as Filter)}
+              aria-label="Filter requests"
+            >
+              <option value="ALL">All Requests</option>
+              <option value="PENDING">Pending</option>
+              <option value="ACCEPTED">Accepted</option>
+              <option value="DECLINED">Declined</option>
+            </select>
+          </div>
+        </div>
+
+        {error && (
+          <p className="class-requests-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <div className="class-requests-empty">Loading requests...</div>
+        ) : filteredRequests.length === 0 ? (
+          <div className="class-requests-empty">
+            <div className="class-requests-empty-icon">✉</div>
+            <h3>No requests found</h3>
+            <p>
+              {requests.length === 0
+                ? "Registration requests will appear here when students apply."
+                : "Try changing your search or filter."}
+            </p>
+          </div>
+        ) : (
+          <div className="class-requests-table-scroll">
+            <table className="class-requests-table">
+              <thead>
+                <tr>
+                  <th>Applicant</th>
+                  <th>Class</th>
+                  <th>Phone</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredRequests.map((request) => (
+                  <tr key={request.id}>
+                    <td>
+                      <div className="class-requests-person">
+                        <div className="class-requests-avatar">
+                          {request.fullName.charAt(0).toUpperCase()}
+                        </div>
+
+                        <div>
+                          <strong>{request.fullName}</strong>
+                          <span>{request.email}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className="class-requests-class-name">
+                        {request.className}
+                      </span>
+                    </td>
+
+                    <td>{request.phone}</td>
+
+                    <td>{formatDate(request.createdAt)}</td>
+
+                    <td>
+                      <span
+                        className={`class-requests-status ${request.status.toLowerCase()}`}
+                      >
+                        <span className="class-requests-status-dot" />
+                        {request.status === "ACCEPTED"
+                          ? "Accepted"
+                          : request.status === "DECLINED"
+                            ? "Declined"
+                            : "Pending"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="class-requests-view-btn"
+                        onClick={() => setSelected(request)}
+                      >
+                        View Details →
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {selected && (
+        <div
+          className="class-requests-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setSelected(null);
+            }
+          }}
+        >
+          <div
+            className="class-requests-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="class-request-details-title"
+          >
+            <div className="class-requests-modal-header">
+              <div>
+                <span className="class-requests-eyebrow">
+                  APPLICATION DETAILS
+                </span>
+                <h2 id="class-request-details-title">{selected.fullName}</h2>
+                <p>{selected.className}</p>
+              </div>
+
+              <button
+                type="button"
+                className="class-requests-close"
+                onClick={() => setSelected(null)}
+                aria-label="Close details"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="class-requests-detail-grid">
+              <div>
+                <span>Full Name</span>
+                <strong>{selected.fullName}</strong>
+              </div>
+
+              <div>
+                <span>Age</span>
+                <strong>{selected.age}</strong>
+              </div>
+
+              <div>
+                <span>Phone Number</span>
+                <strong>{selected.phone}</strong>
+              </div>
+
+              <div>
+                <span>Email Address</span>
+                <strong>{selected.email}</strong>
+              </div>
+
+              <div>
+                <span>Submitted</span>
+                <strong>{formatDate(selected.createdAt)}</strong>
+              </div>
+
+              <div>
+                <span>Status</span>
+                <strong>
+                  {selected.status === "ACCEPTED"
+                    ? "Accepted"
+                    : selected.status === "DECLINED"
+                      ? "Declined"
+                      : "Pending"}
+                </strong>
+              </div>
+            </div>
+
+            <div className="class-requests-detail-notes">
+              <span>Additional Notes</span>
+              <p>{selected.notes?.trim() || "No additional notes provided."}</p>
+            </div>
+
+            {selected.status === "PENDING" && (
+              <div className="class-request-decision-actions">
+                <button
+                  type="button"
+                  className="class-request-accept-btn"
+                  disabled={busyId !== null}
+                  onClick={() => decideRequest(selected, "ACCEPTED")}
+                >
+                  {busyId === selected.id ? "Saving..." : "✓ Accept Student"}
+                </button>
+
+                <button
+                  type="button"
+                  className="class-request-decline-btn"
+                  disabled={busyId !== null}
+                  onClick={() => {
+                    setDeclineReason("");
+                    setShowDeclineModal(true);
+                  }}
+                >
+                  ✕ Decline Request
+                </button>
+              </div>
+            )}
+
+            {selected.status === "ACCEPTED" && (
+              <p className="class-request-decision-message accepted">
+                ✓ This student has been accepted and added to the class
+                enrollment count.
+              </p>
+            )}
+
+            {selected.status === "DECLINED" && (
+              <div className="class-request-declined-info">
+                <strong>Declined Request</strong>
+                <p>{selected.declineReason}</p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="class-requests-email"
+              onClick={() => setSelected(null)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+     
+      )}
+
+      {selected && showDeclineModal && (
+        <div className="class-request-decline-overlay">
+          <div
+            className="class-request-decline-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="decline-title"
+          >
+            <div className="class-request-decline-header">
+              <h2 id="decline-title">Decline Registration</h2>
+              <p>
+                Please provide a reason for declining{" "}
+                <strong>{selected.fullName}</strong>'s application.
+              </p>
+            </div>
+
+            <div className="class-request-reasons">
+              <button
+                type="button"
+                onClick={() =>
+                  setDeclineReason("The class is full.")
+                }
+              >
+                Class is full
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setDeclineReason(
+                    "This class is not suitable for the applicant's age group."
+                  )
+                }
+              >
+                Age group not suitable
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setDeclineReason(
+                    "Unfortunately, we cannot offer a place at this time."
+                  )
+                }
+              >
+                No availability
+              </button>
+            </div>
+
+            <label
+              className="class-request-reason-label"
+              htmlFor="decline-reason"
+            >
+              Reason for declining *
+            </label>
+
+            <textarea
+              id="decline-reason"
+              value={declineReason}
+              onChange={(event) =>
+                setDeclineReason(event.target.value)
+              }
+              placeholder="Explain why this request is being declined..."
+              rows={4}
+              maxLength={2000}
+            />
+
+            <div className="class-request-decline-footer">
+              <button
+                type="button"
+                className="class-request-cancel-btn"
+                disabled={busyId !== null}
+                onClick={() => setShowDeclineModal(false)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="class-request-confirm-decline-btn"
+                disabled={!declineReason.trim() || busyId !== null}
+                onClick={() =>
+                  decideRequest(
+                    selected,
+                    "DECLINED",
+                    declineReason.trim()
+                  )
+                }
+              >
+                {busyId === selected.id
+                  ? "Saving..."
+                  : "Confirm Decline"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

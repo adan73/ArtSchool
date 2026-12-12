@@ -1,0 +1,92 @@
+
+.shop-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f1efed;
+  color: #111;
+}
+
+.shop-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+}
+
+.shop-content {
+  max-width: 650px;
+  text-align: center;
+  animation: shopFadeIn 0.8s ease both;
+}
+
+.shop-label {
+  display: block;
+  margin-bottom: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #888;
+}
+
+.shop-content h1 {
+  margin: 0;
+  font-size: clamp(50px, 8vw, 90px);
+  font-weight: 700;
+  letter-spacing: -4px;
+  line-height: 1.1;
+}
+
+.shop-content p {
+  max-width: 480px;
+  margin: 25px auto;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #666;
+}
+
+.shop-line {
+  width: 60px;
+  height: 2px;
+  background: #111;
+  margin: 35px auto 20px;
+}
+
+.shop-bottom-text {
+  font-size: 13px;
+  color: #999;
+  letter-spacing: 1px;
+}
+
+@keyframes shopFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 750px) {
+  .shop-main {
+    padding: 60px 20px;
+  }
+
+  .shop-content h1 {
+    letter-spacing: -2px;
+  }
+
+  .shop-content p {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-content {
+    animation: none;
+  }
+}

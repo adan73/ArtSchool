@@ -1,0 +1,97 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import "../Auth/AuthPage.css";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Invalid email or password");
+      }
+const meResponse = await fetch("/api/auth/me", {
+  credentials: "include",
+});
+
+if (!meResponse.ok) {
+  throw new Error("Could not verify your login");
+}
+
+const user: { isHost: boolean } = await meResponse.json();
+
+if (user.isHost) {
+  window.location.replace("/host");
+} else {
+  window.location.replace("/");
+}    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <div className="auth-card">
+        <div className="auth-logo">ARTSCHOOL</div>
+
+        <h1>Welcome Back</h1>
+        <p className="auth-subtitle">
+          Sign in to continue your creative journey.
+        </p>
+
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+
+          {error && <p className="auth-error">{error}</p>}
+          {message && <p className="auth-success">{message}</p>}
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Log In"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Don't have an account? <Link to="/signup">Sign Up</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

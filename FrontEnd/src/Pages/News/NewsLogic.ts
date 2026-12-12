@@ -1,3 +1,4 @@
+
 export interface NewsPost {
   id: number;
   title: string;
@@ -20,8 +21,22 @@ interface NewsResponse {
   images: NewsImageResponse[];
 }
 
+const API = "/api/news";
+
+function imageUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  return `http://localhost:8080${
+    path.startsWith("/") ? path : `/${path}`
+  }`;
+}
+
 export async function getNews(): Promise<NewsPost[]> {
-  const response = await fetch("http://localhost:8080/api/news");
+  const response = await fetch(API, {
+    credentials: "include",
+  });
 
   if (!response.ok) {
     throw new Error("Failed to load news");
@@ -34,9 +49,8 @@ export async function getNews(): Promise<NewsPost[]> {
     title: post.title,
     details: post.details,
     createdAt: post.createdAt,
-
-    images: (post.images ?? [])
+    images: [...(post.images ?? [])]
       .sort((a, b) => a.imageOrder - b.imageOrder)
-      .map((image) => image.imageUrl),
+      .map((image) => imageUrl(image.imageUrl)),
   }));
 }

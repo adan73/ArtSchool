@@ -1,0 +1,25 @@
+
+.host-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: -30px;
+    background: #F1EFED;
+
+}
+
+.host-toolbar button {
+  padding: 10px 24px;
+  border: 1px solid #070e2b;
+  border-radius: 8px;
+  background: white;
+  color: #070e2b;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.host-toolbar button.selected {
+  background: #070e2b;
+  color: white;
+}

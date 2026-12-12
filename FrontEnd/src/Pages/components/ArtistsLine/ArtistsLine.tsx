@@ -1,59 +1,68 @@
+
 import "./ArtistsLine.css";
+import type { Artist } from "../../home/HomeLogic";
 
-import artist1Profile from "../../../assets/artist1.jpg";
-import artist1Art from "../../../assets/art1.jpg";
+interface ArtistsLineProps {
+  artists: Artist[];
+}
 
-import artist2Profile from "../../../assets/artist1.jpg";
-import artist2Art from "../../../assets/art1.jpg";
-
-import artist3Profile from "../../../assets/artist1.jpg";
-import artist3Art from "../../../assets/art1.jpg";
-
-const artists = [
-  {
-    name: "Artist One",
-    profile: artist1Profile,
-    artwork: artist1Art,
-  },
-  {
-    name: "Artist Two",
-    profile: artist2Profile,
-    artwork: artist2Art,
-  },
-  {
-    name: "Artist Three",
-    profile: artist3Profile,
-    artwork: artist3Art,
-  },
-];
-
-function ArtistsLine() {
+function ArtistsLine({ artists }: ArtistsLineProps) {
   return (
     <section className="artists-section">
       <h2>Artists</h2>
 
-      <div className="artists-line">
-        {artists.map((artist) => (
-          <div className="artist-profile-box" key={artist.name}>
+      {artists.length === 0 ? (
+        <p>No artists available yet.</p>
+      ) : (
+        <div className="artists-line">
+          {artists.map((artist) => {
+            const latestArtwork = [...(artist.artworks ?? [])]
+              .sort((a, b) => {
+                const dateA = a.createdAt
+                  ? new Date(a.createdAt).getTime()
+                  : 0;
 
-            <img
-              className="artist-profile"
-              src={artist.profile}
-              alt={artist.name}
-            />
+                const dateB = b.createdAt
+                  ? new Date(b.createdAt).getTime()
+                  : 0;
 
-            <p>{artist.name}</p>
+                return dateB - dateA || b.id - a.id;
+              })[0];
 
-            <div className="art-preview">
-              <img
-                src={artist.artwork}
-                alt={`Artwork by ${artist.name}`}
-              />
-            </div>
+            return (
+              <div
+                className="artist-profile-box"
+                key={artist.id}
+              >
+                {artist.profileImage ? (
+                  <img
+                    className="artist-profile"
+                    src={artist.profileImage}
+                    alt={artist.fullName}
+                  />
+                ) : (
+                  <div className="artist-profile artist-placeholder">
+                    {artist.fullName.charAt(0)}
+                  </div>
+                )}
 
-          </div>
-        ))}
-      </div>
+                <p>{artist.fullName}</p>
+
+                {latestArtwork?.artImage && (
+                  <div className="art-preview">
+                    <img
+                      src={latestArtwork.artImage}
+                      alt={`Artwork by ${artist.fullName}`}
+                    />
+
+                    <p>{latestArtwork.artName}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

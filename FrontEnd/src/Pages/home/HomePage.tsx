@@ -1,25 +1,40 @@
 import Navbar from "../components/Navbar/Navbar";
 import HomeSlider from "../components/HomeSlider/HomeSlider";
-import "./HomeCSS.css";
-import { Link } from "react-router-dom";
-import classImage from "../../assets/painting.jpg";
-import { useState } from "react";
-import useHomeLogic from "./HomeLogic";
-import ArtistsLine from "../components/ArtistsLine/ArtistsLine";ArtistsLine
-import merch1 from "../../assets/shirt.jpg";
-import merch2 from "../../assets/hat.jpg";
-import merch3 from "../../assets/mug.jpg";
-import merch4 from "../../assets/bag.jpg";
 import Footer from "../components/Footer/Footer";
+import ArtistsLine from "../components/ArtistsLine/ArtistsLine";
 
-function Home() {
-  const { imageOpen, openImage, closeImage } = useHomeLogic();
+import { Link } from "react-router-dom";
+import useHomeLogic from "./HomeLogic";
+import classImage from "../../assets/painting.jpg";
+import "./HomeCSS.css";
+type HomePageProps = {
+  editMode?: boolean;
+  hostLayout?: boolean;
+};
+function Home({ editMode = false, hostLayout = false }: HomePageProps) {
+  const {
+    imageOpen,
+    openImage,
+    closeImage,
+    artists,
+    featuredArtwork,
+    latestNews,
+    latestEvent,
+    shopProducts,
+    loading,
+    error,
+  } = useHomeLogic();
+
+  const featuredImage = featuredArtwork?.artImage;
+  const shopFailed =
+    error?.split(": ")[1]?.split(", ").includes("shop") ?? false;
+
   return (
     <div className="homepage">
-      <Navbar />
-
+      {!hostLayout && <Navbar />}
       <main className="home">
         <HomeSlider />
+
         <section className="classes-box">
           <div className="classes-preview">
             <h2>Find the right class for you</h2>
@@ -43,77 +58,143 @@ function Home() {
           </div>
 
           <div className="classes-image">
-            <img
-              src={classImage}
-              alt="Students taking an art class"
-              onClick={openImage}
-            />
-            <p className="Artist_of_the_month">
-              The painting of the month :name
-            </p>
+            {featuredImage ? (
+              <>
+                <img
+                  src={featuredImage}
+                  alt={featuredArtwork.artName}
+                  onClick={openImage}
+                />
+
+                <p className="Artist_of_the_month">
+                  Latest Painting: {featuredArtwork.artName}
+                  {" — "}
+                  {featuredArtwork.artistName}
+                </p>
+              </>
+            ) : (
+              <>
+                <img src={classImage} alt="Art classes" onClick={openImage} />
+                <p className="Artist_of_the_month">
+                  {loading
+                    ? "Loading latest painting..."
+                    : "Featured painting coming soon"}
+                </p>
+              </>
+            )}
           </div>
+
           {imageOpen && (
             <div className="image-modal" onClick={closeImage}>
-              <button className="image-modal-close" onClick={closeImage}>
+              <button
+                type="button"
+                className="image-modal-close"
+                onClick={closeImage}
+                aria-label="Close image"
+              >
                 ×
               </button>
 
               <img
-                src={classImage}
-                alt="Students taking an art class"
+                src={featuredImage || classImage}
+                alt={featuredArtwork?.artName || "Art classes"}
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
           )}
         </section>
-        <ArtistsLine />
-       <section className="events-section">
 
-  <h2 className="events-title">
-    Events for everyone
-  </h2>
+        <ArtistsLine artists={artists} />
 
-  <div className="events-info">
-    <p>
-      Join us for films, performances, art making, talks, and more.
-    </p>
+        <section className="home-news-section">
+          <h2 className="home-news-title">Latest News</h2>
 
-    <Link to="/events" className="events-calendar-btn">
-      View the Calendar
-    </Link>
-  </div>
+          {latestNews ? (
+            <div className="home-news-card">
+              {latestNews.images?.[0]?.imageUrl && (
+                <img
+                  className="home-news-image"
+                  src={latestNews.images[0].imageUrl}
+                  alt={latestNews.title}
+                />
+              )}
 
-</section>
-       <section className="store-preview">
+              <div className="home-news-content">
+                <h3>{latestNews.title}</h3>
 
-  <h2>Visit Our Art Store</h2>
+                <p>{latestNews.details}</p>
 
-  <div className="store-preview-grid">
-    <div className="store-preview-box">
-      <img src={merch1} alt="Art school merchandise" />
-    </div>
+                <Link to="/news" className="home-news-button">
+                  View All News
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <p>{loading ? "Loading news..." : "No news available yet."}</p>
+          )}
+        </section>
 
-    <div className="store-preview-box">
-      <img src={merch2} alt="Art school merchandise" />
-    </div>
+        {/* LATEST EVENT */}
+        <section className="events-section">
+          <h2 className="events-title">Events for everyone</h2>
 
-    <div className="store-preview-box">
-      <img src={merch3} alt="Art school merchandise" />
-    </div>
+          <div className="events-info">
+            {latestEvent ? (
+              <>
+                <h3>{latestEvent.title}</h3>
+                <p>{latestEvent.details}</p>
+              </>
+            ) : (
+              <p>
+                {loading
+                  ? "Loading events..."
+                  : "No upcoming events to display."}
+              </p>
+            )}
 
-    <div className="store-preview-box">
-      <img src={merch4} alt="Art school merchandise" />
-    </div>
-  </div>
+            <Link to="/events" className="events-calendar-btn">
+              View the Calendar
+            </Link>
+          </div>
+        </section>
 
-  <Link to="/shop" className="store-preview-button">
-    Visit Store
-  </Link>
+        {/* SHOP PRODUCTS */}
+        <section className="store-preview">
+          <h2>Visit Our Art Store</h2>
 
-</section>
+          {loading ? (
+            <p>Loading shop products...</p>
+          ) : shopFailed ? (
+            <p>Unable to load shop products.</p>
+          ) : shopProducts.length > 0 ? (
+            <div className="store-preview-grid">
+              {shopProducts.map((product) => (
+                <div className="store-preview-box" key={product.id}>
+                  {product.imageUrl && (
+                    <img src={product.imageUrl} alt={product.name} />
+                  )}
+
+                  <div className="store-product-info">
+                    <h3>{product.name}</h3>
+                    <p>₪{product.price}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="store-coming-soon">
+              <h3>Coming Soon</h3>
+              <p>Our art store is getting ready. Stay tuned!</p>
+            </div>
+          )}
+
+          <Link to="/shop" className="store-preview-button">
+            Visit Store
+          </Link>
+        </section>
       </main>
-        <Footer/>
 
+      <Footer />
     </div>
   );
 }

@@ -1,60 +1,239 @@
-import { NavLink, type NavLinkRenderProps } from "react-router-dom";
-import { useState } from "react";
+import {
+  NavLink,
+  Link,
+  useNavigate,
+  useLocation,
+  type NavLinkRenderProps,
+} from "react-router-dom";
+
+import { useEffect, useRef, useState } from "react";
 import "./Navbar.css";
 import logo from "../../../assets/logo.png";
 
+type CurrentUser = {
+  id: number;
+  username: string;
+  isHost: boolean;
+};
+
 function Navbar() {
+  const navigate = useNavigate();
+
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+
+  const accountRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+
+  const isHostArea =
+    location.pathname === "/host" || location.pathname.startsWith("/host/");
+  const hostActive = user?.isHost === true;
+
+  const homePath = hostActive ? "/host" : "/";
+  const studentsPath = hostActive ? "/host/students" : "/students";
+  const classesPath = hostActive ? "/host/classes" : "/classes";
+  const newsPath = hostActive ? "/host/news" : "/news";
+  const eventsPath = hostActive ? "/host/events" : "/events";
+  const artistsPath = hostActive ? "/host/artists" : "/artists";
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkLogin() {
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          if (!cancelled) setUser(null);
+          return;
+        }
+
+        const data: CurrentUser = await response.json();
+
+        if (!cancelled) {
+          setUser(data);
+        }
+      } catch (error) {
+        console.error("Failed to check login:", error);
+        if (!cancelled) setUser(null);
+      }
+    }
+
+    checkLogin();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onPointerDown = (event: MouseEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, []);
 
   const navClass = ({ isActive }: NavLinkRenderProps) =>
     isActive ? "active" : "";
 
+  const closeMenus = () => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  };
+
+  const initials = user?.username.trim().slice(0, 2).toUpperCase() || "";
+
+  async function handleLogout() {
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setUser(null);
+      closeMenus();
+      navigate("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }
+
   return (
     <nav className="navbar">
       <div className="navbar-container">
-
-        <div className="navbar-logo">
+        <Link to={homePath} className="navbar-logo" onClick={closeMenus}>
           <img src={logo} alt="Art School Logo" />
-        </div>
-
-        <button
-          className="hamburger"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-        >
-          ☰
-        </button>
+        </Link>
 
         <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
-          <NavLink to="/" className={navClass}>
+          <NavLink to={homePath} end className={navClass} onClick={closeMenus}>
             Home
           </NavLink>
 
-          <NavLink to="/classes" className={navClass}>
+          <NavLink to={classesPath} className={navClass} onClick={closeMenus}>
             Classes
           </NavLink>
 
-          <NavLink to="/news" className={navClass}>
+          <NavLink to={newsPath} className={navClass} onClick={closeMenus}>
             News
           </NavLink>
 
-          <NavLink to="/artists" className={navClass}>
+          <NavLink to={artistsPath} className={navClass} onClick={closeMenus}>
             Artists
           </NavLink>
 
-          <NavLink to="/students" className={navClass}>
+          <NavLink to={studentsPath} className={navClass} onClick={closeMenus}>
             Students
           </NavLink>
 
-          <NavLink to="/events" className={navClass}>
-            Events & Parties
+          <NavLink to={eventsPath} className={navClass} onClick={closeMenus}>
+            Events &amp; Parties
           </NavLink>
 
-          <NavLink to="/shop" className={navClass}>
+          <NavLink to="/shop" className={navClass} onClick={closeMenus}>
             Online Shop
           </NavLink>
         </div>
 
+        {/* Account */}
+        <div className="navbar-actions">
+          <div className="account-area" ref={accountRef}>
+            <button
+              type="button"
+              className="account-trigger"
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              aria-label={
+                user ? `Account menu for ${user.username}` : "Account menu"
+              }
+              onClick={() => setAccountOpen(!accountOpen)}
+            >
+              <span className="account-avatar" aria-hidden="true">
+                {user ? (
+                  initials
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="21"
+                    height="21"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4.5 21c0-4 3.4-7 7.5-7s7.5 3 7.5 7" />
+                  </svg>
+                )}
+              </span>
+
+              <span className="account-name">
+                {user?.username || "Account"}
+              </span>
+            </button>
+
+            {/* Dropdown */}
+            {accountOpen && (
+              <div className="account-dropdown" role="menu">
+                {user ? (
+                  <>
+                    <span className="account-greeting">
+                      Signed in as <strong>{user.username}</strong>
+                    </span>
+
+                    {user.isHost && (
+                      <Link role="menuitem" to="/host" onClick={closeMenus}>
+                        Host Dashboard
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                    >
+                      Log Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link role="menuitem" to="/login" onClick={closeMenus}>
+                      Log In
+                    </Link>
+
+                    <Link role="menuitem" to="/signup" onClick={closeMenus}>
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile menu */}
+          <button
+            type="button"
+            className="hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            ☰
+          </button>
+        </div>
       </div>
     </nav>
   );

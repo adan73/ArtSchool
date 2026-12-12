@@ -1,11 +1,8 @@
-
-
 package com.artschool.backend.model;
 
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -17,12 +14,10 @@ public class ArtistArtwork {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    
     @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "artist_id", nullable = false)
     private Artist artist;
-
 
     @Column(name = "art_name")
     private String artName;
@@ -39,6 +34,13 @@ public class ArtistArtwork {
     private LocalDateTime createdAt;
 
     public ArtistArtwork() {}
+
+    @PrePersist
+    public void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 
     public Integer getId() {
         return id;

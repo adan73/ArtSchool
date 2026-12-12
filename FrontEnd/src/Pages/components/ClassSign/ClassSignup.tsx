@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./ClassSignup.css";
 
 interface ClassSignupProps {
+  classId: number;
   name: string;
   day: string;
   time: string;
@@ -9,7 +10,6 @@ interface ClassSignupProps {
   totalClasses?: number;
   price: number;
   description?: string;
-
   capacity: number;
   registeredCount: number;
 }
@@ -24,6 +24,7 @@ interface SignupData {
 }
 
 export default function ClassSignup({
+  classId,
   name,
   day,
   time,
@@ -34,12 +35,12 @@ export default function ClassSignup({
   capacity,
   registeredCount,
 }: ClassSignupProps) {
-  
   const [isOpen, setIsOpen] = useState<boolean>(false);
-const [submitted, setSubmitted] = useState<boolean>(false);
-
-const spotsLeft = Math.max(capacity - registeredCount, 0);
-const isFull = spotsLeft === 0;
+  const [submitted, setSubmitted] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const spotsLeft = Math.max(capacity - registeredCount, 0);
+  const isFull = spotsLeft === 0;
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -68,62 +69,70 @@ const isFull = spotsLeft === 0;
     setIsOpen(false);
   };
 
-const handleSubmit = (
-  event: React.FormEvent<HTMLFormElement>
-) => {
-  event.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  if (isFull) {
-    return;
-  }
-    const form = event.currentTarget;
-    const formData = new FormData(form);
+    if (isFull || submitting) return;
 
-    const signupData: SignupData = {
-      className: name,
+    const formData = new FormData(event.currentTarget);
 
-      fullName: String(formData.get("fullName") || ""),
-
+    const signupData = {
+      fullName: String(formData.get("fullName") || "").trim(),
       age: Number(formData.get("age")),
-
-      phone: String(formData.get("phone") || ""),
-
-      email: String(formData.get("email") || ""),
-
-      notes: String(formData.get("notes") || ""),
+      phone: String(formData.get("phone") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      notes: String(formData.get("notes") || "").trim(),
     };
 
-    console.log("Signup:", signupData);
+    setSubmitting(true);
+    setSubmitError("");
 
-    setSubmitted(true);
+    try {
+      const response = await fetch(`/api/classes/${classId}/requests`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(signupData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not submit your request. Please try again.");
+      }
+
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Something went wrong.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <>
       <div className="class-signup-area">
-  <span className={`class-spots ${isFull ? "full" : ""}`}>
-    {isFull
-      ? `${registeredCount}/${capacity} — Class full`
-      : `${registeredCount}/${capacity} spots filled  `}
-  </span>
+        <span className={`class-spots ${isFull ? "full" : ""}`}>
+          {isFull
+            ? `${registeredCount}/${capacity} — Class full`
+            : `${registeredCount}/${capacity} spots filled  `}
+        </span>
 
-  <button
-    type="button"
-    className="class-signup-trigger"
-    onClick={openModal}
-    disabled={isFull}
-  >
-    {isFull ? "Class Full" : "Sign Up"}
+        <button
+          type="button"
+          className="class-signup-trigger"
+          onClick={openModal}
+          disabled={isFull}
+        >
+          {isFull ? "Class Full" : "Sign Up"}
 
-    {!isFull && <span>→</span>}
-  </button>
-</div>
+          {!isFull && <span>→</span>}
+        </button>
+      </div>
 
       {isOpen && (
-        <div
-          className="signup-overlay"
-          onMouseDown={closeModal}
-        >
+        <div className="signup-overlay" onMouseDown={closeModal}>
           <div
             className="signup-modal"
             role="dialog"
@@ -143,9 +152,7 @@ const handleSubmit = (
             {!submitted ? (
               <>
                 <div className="signup-header">
-                  <p className="signup-eyebrow">
-                    CLASS REGISTRATION
-                  </p>
+                  <p className="signup-eyebrow">CLASS REGISTRATION</p>
 
                   <h2 id="signup-title">{name}</h2>
 
@@ -158,9 +165,7 @@ const handleSubmit = (
                   </div>
 
                   {description && (
-                    <p className="signup-description">
-                      {description}
-                    </p>
+                    <p className="signup-description">{description}</p>
                   )}
                 </div>
 
@@ -185,12 +190,8 @@ const handleSubmit = (
 
                 {/* FORM */}
 
-                <form
-                  className="signup-form"
-                  onSubmit={handleSubmit}
-                >
+                <form className="signup-form" onSubmit={handleSubmit}>
                   <div className="signup-form-row">
-
                     <label>
                       <span>Full Name *</span>
 
@@ -214,7 +215,6 @@ const handleSubmit = (
                         required
                       />
                     </label>
-
                   </div>
 
                   <label>
@@ -249,50 +249,42 @@ const handleSubmit = (
                     />
                   </label>
 
-                  <button
-                    type="submit"
-                    className="signup-submit"
-                  >
+                  <button type="submit" className="signup-submit">
                     <span>Sign Up</span>
 
                     <span>₪{price}</span>
                   </button>
 
                   <p className="signup-note">
-                    We'll contact you to confirm your place and
-                    payment.
+                    We'll contact you to confirm your place and payment.
                   </p>
                 </form>
               </>
             ) : (
-              /* SUCCESS */
-
               <div className="signup-success">
-                <div className="signup-success-icon">
-                  ✓
-                </div>
+                <div className="signup-success-icon">✓</div>
 
-                <p className="signup-eyebrow">
-                  REGISTRATION RECEIVED
-                </p>
+                <p className="signup-eyebrow">REGISTRATION RECEIVED</p>
 
                 <h2>Thank you!</h2>
 
                 <p>
-                  Your registration request for{" "}
-                  <strong>{name}</strong> has been received.
+                  Your registration request for <strong>{name}</strong> has been
+                  received.
                 </p>
 
-                <p>
-                  We'll contact you soon to confirm your place.
-                </p>
-
+                <p>We'll contact you soon to confirm your place.</p>
+                {submitError && (
+                  <p role="alert" style={{ color: "#b33b31" }}>
+                    {submitError}
+                  </p>
+                )}
                 <button
-                  type="button"
-                  className="signup-done"
-                  onClick={closeModal}
+                  type="submit"
+                  className="signup-submit"
+                  disabled={submitting || isFull}
                 >
-                  Done
+                  <span>{submitting ? "Sending Request..." : "Sign Up Successful"}</span>
                 </button>
               </div>
             )}

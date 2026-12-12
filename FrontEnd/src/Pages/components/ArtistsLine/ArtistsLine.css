@@ -77,3 +77,35 @@
   left: 0;
   transform: none;
 }
+
+
+.artist-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #dedede;
+  color: #333;
+
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.art-preview p {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.artists-line {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-top: 245px;
+  margin-top: -225px;
+  padding-bottom: 15px;
+}
+
+.artist-profile-box {
+  flex-shrink: 0;
+}
