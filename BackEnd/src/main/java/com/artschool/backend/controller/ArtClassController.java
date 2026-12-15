@@ -42,7 +42,7 @@ public class ArtClassController {
    public record ClassInput(
     String name,
     String category,
-    String ageGroup,
+    String gradeGroup,
     String description,
     String teacher,
     Integer maxStudents,
@@ -126,7 +126,9 @@ public class ArtClassController {
 
         artClass.setName(input.name().trim());
         artClass.setCategory(input.category());
-        artClass.setAgeGroup(input.ageGroup());
+        if (input.gradeGroup() != null) {
+            artClass.setGradeGroup(input.gradeGroup().trim());
+        }
         artClass.setDescription(input.description());
         artClass.setTeacher(input.teacher());
 if (input.maxStudents() != null) {

@@ -30,7 +30,7 @@ public class HomeController {
     public record Slide(String image, String title, String description, String buttonText, String link) {}
     public record Settings(List<Slide> slides, String heading, String description, String explore,
             String signup, String announcement, List<String> hidden, List<Long> artists,
-            List<Long> products, Long painting, Long news, Long event) {}
+            List<Long> products, Long painting, Long news, Long event, String classImage) {}
 
     @GetMapping
     public ResponseEntity<Settings> get() {
@@ -96,13 +96,15 @@ public class HomeController {
                     && s.link() != null && LINKS.contains(s.link()));
             slides.add(new Slide(store(s.image()), s.title(), s.description(), s.buttonText(), s.link()));
         }
+        String classImage = filled(input.classImage()) ? store(input.classImage()) : null;
         Settings result = new Settings(slides, input.heading(), input.description(), input.explore(),
                 input.signup(), input.announcement(), input.hidden(), input.artists(), input.products(),
-                input.painting(), input.news(), input.event());
+                classImage == null ? input.painting() : null, input.news(), input.event(), classImage);
         HomeSettings row = new HomeSettings();
         row.setContent(mapper.writeValueAsString(result));
         db.merge(row);
         Set<String> used = new HashSet<>();
+        if (classImage != null) used.add(classImage);
         for (Slide slide : slides) used.add(slide.image());
         for (UUID key : db.createQuery("select i.id from HomeImage i", UUID.class).getResultList()) {
             if (!used.contains(IMAGES + key)) db.remove(db.getReference(HomeImage.class, key));

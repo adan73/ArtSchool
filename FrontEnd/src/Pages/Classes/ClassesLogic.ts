@@ -10,7 +10,7 @@ export type ArtClass = {
   id: number;
   name: string;
   category: string;
-  ageGroup: string;
+  gradeGroup: string;
   description: string;
   teacher: string;
   maxStudents: number;
@@ -21,7 +21,7 @@ export type ArtClass = {
 export type ClassInput = {
   name: string;
   category: string;
-  ageGroup: string;
+  gradeGroup: string;
   description: string;
   teacher: string;
   maxStudents: number;
@@ -91,3 +91,18 @@ export const deleteClass = (id: number) =>
   request<void>(`${API}/${id}`, {
     method: "DELETE",
   });
+
+export function usesGrades(category: string) {
+  return category === "kids" || category === "teens";
+}
+
+export function classGroupLabel(item: ArtClass) {
+  return formatSchoolGrade(item.gradeGroup ?? "") || "Grade not specified";
+}
+
+export function formatSchoolGrade(value: string) {
+  const input = value.trim();
+  if (/^\d+$/.test(input)) return "Grade " + input;
+  if (/^\d+\s*[-\u2013]\s*\d+$/.test(input)) return "Grades " + input;
+  return input;
+}

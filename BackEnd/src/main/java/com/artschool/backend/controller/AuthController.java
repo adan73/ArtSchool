@@ -5,6 +5,8 @@ import com.artschool.backend.repository.UserRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletResponse;
+import com.artschool.backend.service.BrowserLogins;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,8 +29,9 @@ public class AuthController {
     private final BCryptPasswordEncoder encoder =
             new BCryptPasswordEncoder();
 
-    // Only ONE constructor
-    public AuthController(UserRepository users) {
+    private final BrowserLogins logins;
+    public AuthController(UserRepository users, BrowserLogins logins) {
+        this.logins = logins;
         this.users = users;
     }
 
@@ -155,7 +158,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @RequestBody LoginRequest request,
-            HttpServletRequest httpRequest
+            HttpServletRequest httpRequest, HttpServletResponse response
     ) {
 
         if (
@@ -182,6 +185,7 @@ public class AuthController {
             )
             .<ResponseEntity<?>>map(user -> {
 
+                logins.issue(user.getId(), httpRequest, response);
                 // Create login session
                 HttpSession session =
                     httpRequest.getSession(true);
@@ -300,9 +304,8 @@ public class AuthController {
 
     // LOGOUT
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(
-            HttpServletRequest request
-    ) {
+    public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        logins.logout(request, response);
 
         HttpSession session =
             request.getSession(false);

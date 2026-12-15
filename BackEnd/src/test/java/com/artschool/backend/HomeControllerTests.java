@@ -29,7 +29,7 @@ class HomeControllerTests {
         String png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
         Slide slide = new Slide("data:image/png;base64," + png, "Art", "", "Explore", "/classes");
         Settings input = new Settings(List.of(slide), "Classes", "Text", "Visit", "Join", "Hello",
-                List.of("shop"), List.of(2L), List.of(), null, 5L, null);
+                List.of("shop"), List.of(2L), List.of(), null, 5L, null, null);
         assertEquals(403, assertThrows(ResponseStatusException.class, () -> home.save(null, input)).getStatusCode().value());
         assertEquals(403, assertThrows(ResponseStatusException.class, () -> home.save(1L, input)).getStatusCode().value());
         when(user.isHost()).thenReturn(true);
@@ -39,9 +39,20 @@ class HomeControllerTests {
         assertEquals(saved, home.get().getBody());
         UUID key = UUID.fromString(saved.slides().get(0).image().substring("/api/home/images/".length()));
         assertArrayEquals(Base64.getDecoder().decode(png), home.image(key).getBody());
+        Settings withPhoto = new Settings(saved.slides(), "Classes", "Text", "Visit", "Join", "",
+                List.of(), List.of(), List.of(), 12L, null, null, slide.image());
+        Settings published = home.save(1L, withPhoto);
+        assertNull(published.painting());
+        UUID photo = UUID.fromString(published.classImage().substring("/api/home/images/".length()));
+        home.save(1L, published);
+        db.flush();
+        db.clear();
+        assertEquals(published, home.get().getBody());
+        assertArrayEquals(Base64.getDecoder().decode(png), home.image(photo).getBody());
         home.save(1L, input);
         db.flush();
         db.clear();
+        assertEquals(404, home.image(photo).getStatusCode().value());
         assertEquals(404, home.image(key).getStatusCode().value());
     }
 }

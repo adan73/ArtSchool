@@ -1,4 +1,3 @@
-
 package com.artschool.backend.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +21,7 @@ private String hostEmail;
 public void sendNewRegistrationEmail(
     String studentName,
     Integer age,
+    Integer grade,
     String phone,
     String studentEmail,
     String className,
@@ -42,7 +42,8 @@ public void sendNewRegistrationEmail(
         "A student has submitted a new registration request.\n\n" +
         "Class: " + className + "\n" +
         "Student: " + studentName + "\n" +
-        "Age: " + age + "\n" +
+        (age == null ? "" : "Student age: " + age + "\n") +
+        (grade == null ? "" : "School grade: " + grade + "\n") +
         "Phone: " + phone + "\n" +
         "Email: " + studentEmail + "\n\n" +
         "Notes:\n" +

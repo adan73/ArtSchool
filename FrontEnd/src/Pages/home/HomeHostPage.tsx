@@ -1,3 +1,4 @@
+import defaultImage from "../../assets/painting.jpg";
 import { useState, type FormEvent } from "react";
 import type useHomeLogic from "./HomeLogic";
 import { slideImage, type Settings, type Slide } from "./HomeSettings";
@@ -12,7 +13,7 @@ type Props = {
 
 const sections = {
   banner: "Announcement", slider: "Slideshow", classes: "Classes introduction",
-  painting: "Painting", artists: "Artists", news: "News", event: "Events", shop: "Shop",
+  painting: "Classes image", artists: "Artists", news: "News", event: "Events", shop: "Shop",
 };
 const destinations = ["/classes", "/students", "/artists", "/news", "/events", "/shop", "/signup", "/login", "/"];
 const toggle = <T,>(list: T[], item: T) =>
@@ -23,8 +24,8 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const { slides } = draft;
+  const chosen = catalog.paintings.find(a => a.id === draft.painting);
   const singles = {
-    painting: catalog.paintings.map(a => ({ id: a.id, title: a.artName + " — " + a.artistName })),
     news: catalog.news,
     event: catalog.events,
   };
@@ -48,7 +49,7 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
     change({ slides: copy });
   }
 
-  function upload(index: number, file?: File) {
+  function upload(index: number | "classes", file?: File) {
     if (!file) return;
     if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 5242880) {
       setNotice("Choose a JPEG or PNG up to 5 MB.");
@@ -56,7 +57,11 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
     }
     const reader = new FileReader();
     setBusy(true);
-    reader.onload = () => update(index, { image: String(reader.result) });
+    reader.onload = () => {
+      const image = String(reader.result);
+      if (index === "classes") change({ classImage: image, painting: null });
+      else update(index, { image });
+    };
     reader.onerror = () => setNotice("Could not read this image.");
     reader.onloadend = () => setBusy(false);
     reader.readAsDataURL(file);
@@ -65,7 +70,7 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
   async function save(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
-    setNotice("Saving…");
+    setNotice("Saving.");
     try {
       const response = await fetch("/api/home", {
         method: "PUT", headers: { "Content-Type": "application/json" },
@@ -112,7 +117,7 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
             <article key={index}>
               <div>
                 <img src={slideImage(slide.image)} alt={"Slide " + (index + 1)} />
-                <label>Replace image · JPEG or PNG up to 5 MB
+                <label>Replace image � JPEG or PNG up to 5 MB
                   <input type="file" accept="image/jpeg,image/png" onChange={e => {
                     upload(index, e.target.files?.[0]);
                     e.target.value = "";
@@ -127,8 +132,8 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
                   {destinations.map(path => <option key={path}>{path}</option>)}
                 </select></label>
                 <div className="he-options">
-                  <button type="button" disabled={!index} onClick={() => move(index, -1)}>↑ Up</button>
-                  <button type="button" disabled={index === slides.length - 1} onClick={() => move(index, 1)}>↓ Down</button>
+                  <button type="button" disabled={!index} onClick={() => move(index, -1)}> Up</button>
+                  <button type="button" disabled={index === slides.length - 1} onClick={() => move(index, 1)}> Down</button>
                   <button type="button" onClick={() => change({ slides: slides.filter((_, i) => i !== index) })}>Remove</button>
                 </div>
               </div>
@@ -146,14 +151,39 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
           <label>Sign-up button<input required value={draft.signup} onChange={e => change({ signup: e.target.value })} /></label>
         </section>
         <section>
+          <h2>Classes image</h2>
+          <p>This picture stays beside the classes introduction until you change it.</p>
+          <article>
+            <img src={draft.classImage || chosen?.artImage || defaultImage} alt="Classes image preview" />
+            <div>
+              <label>Upload a photo (JPEG or PNG up to 5 MB)
+                <input type="file" accept="image/jpeg,image/png" onChange={e => {
+                  upload("classes", e.target.files?.[0]);
+                  e.target.value = "";
+                }} />
+              </label>
+              <label>Or choose an existing picture
+                <select value={draft.classImage ? "custom" : draft.painting ?? ""}
+                  onChange={e => change({ painting: Number(e.target.value) || null, classImage: null })}>
+                  {draft.classImage && <option value="custom" disabled>Uploaded photo</option>}
+                  <option value="">Default classes image</option>
+                  {draft.painting && !chosen && <option value={draft.painting}>Unavailable artwork</option>}
+                  {catalog.paintings.map(a => <option key={a.id} value={a.id}>{a.artName} - {a.artistName}</option>)}
+                </select>
+              </label>
+              {draft.hidden.includes("painting") && <p>Enable Classes image under Visible sections to show it.</p>}
+            </div>
+          </article>
+        </section>
+        <section>
           <h2>Featured content</h2>
           <p>Choose a specific item to keep it featured. Automatic uses the latest upload.</p>
-          {(["painting", "news", "event"] as const).map(key =>
+          {(["news", "event"] as const).map(key =>
             <label key={key}>{sections[key]}
               <select value={draft[key] ?? ""} onChange={e => change({ [key]: Number(e.target.value) || null })}>
                 <option value="">Automatic</option>
                 {draft[key] && !singles[key].some(item => item.id === draft[key]) &&
-                  <option value={draft[key]!}>Unavailable · automatic fallback</option>}
+                  <option value={draft[key]!}>Unavailable - automatic fallback</option>}
                 {singles[key].map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
               </select>
             </label>

@@ -160,7 +160,7 @@
 .signup-class-details {
   display: grid;
 
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
 
   margin: 28px 0;
 
@@ -427,10 +427,6 @@
     grid-template-columns: 1fr;
   }
 
-  .signup-class-details {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
   .signup-detail {
     padding: 0 10px;
   }
@@ -443,3 +439,13 @@
     font-size: 10px;
   }
 }
+.signup-success .signup-another {
+  background: #f1efed;
+  border: 0;
+  border-radius: 8px;
+  color: #171717;
+  cursor: pointer;
+  font: 600 15px/1.4 Arial, sans-serif;
+  padding: 12px 18px;
+}
+.signup-success .signup-another:hover { background: #e6e2df; }

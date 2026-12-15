@@ -26,6 +26,45 @@ class AccountTests {
     @Autowired ClassRequestController requests;
     @MockitoBean ClassRequestEmailService mail;
 
+    @Autowired com.artschool.backend.controller.ClassRosterController roster;
+
+    @Test
+    void threeSiblingsHaveIndependentSeats() {
+        db.update("""
+            insert into users(id,username,email,password_hash,is_host,created_at,updated_at) values
+            (82,'alex','alex@test.org','unused',false,current_timestamp,current_timestamp),
+            (83,'host','host@test.org','unused',true,current_timestamp,current_timestamp)
+            """);
+        db.update("insert into classes(id,name,max_students,enrolled_students) values (92,'Drawing',3,0),(93,'Clay',3,0)");
+        MockHttpSession parent = new MockHttpSession();
+        parent.setAttribute("userId", 82L);
+        MockHttpSession host = new MockHttpSession();
+        host.setAttribute("userId", 83L);
+        for (String name : new String[]{"Amy","Sam","Jo"}) {
+            requests.submit(92L, 82L, new ClassRequestController.SubmitRequest(name, null, 8, "123", "alex@test.org", ""));
+        }
+        var pending = accounts.list(parent);
+        assertEquals(3, pending.size());
+        for (var row : pending) {
+            requests.updateStatus(83L, 92L, row.id(), new ClassRequestController.StatusRequest("ACCEPTED", null));
+        }
+        entityManager.flush();
+        assertEquals(3, accounts.list(parent).size());
+        assertEquals(3, roster.list(host,92).size());
+        assertEquals(3, db.queryForObject("select enrolled_students from classes where id=92",Integer.class));
+        accounts.cancel(parent, pending.get(0).id());
+        assertEquals(2, db.queryForObject("select count(*) from class_students where class_id=92",Integer.class));
+        String key = "request-" + pending.get(1).id();
+        roster.move(host,92,key,new com.artschool.backend.controller.ClassRosterController.Transfer(93));
+        assertEquals(1, roster.list(host,92).size());
+        assertEquals(1, roster.list(host,93).size());
+        roster.remove(host,93,key);
+        assertEquals(1, accounts.list(parent).size());
+        assertEquals(pending.get(2).fullName(),accounts.list(parent).get(0).fullName());
+        assertEquals(1, db.queryForObject("select enrolled_students from classes where id=92",Integer.class));
+        assertEquals(0, db.queryForObject("select enrolled_students from classes where id=93",Integer.class));
+    }
+
     @Test
     void signedInRegistrationFollowsHostApproval() {
         db.update("""
@@ -36,12 +75,15 @@ class AccountTests {
         db.update("insert into classes(id,name,max_students,enrolled_students) values (92,'Drawing',10,0)");
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("userId", 82L);
-        var form = new ClassRequestController.SubmitRequest("Sam Lee", 12, "123", "alex@test.org", "");
+        var form = new ClassRequestController.SubmitRequest("Sam Lee", 13, 8, "123", "alex@test.org", "");
         var request = requests.submit(92L, 82L, form).getBody();
+        assertEquals(8, request.grade());
+        assertEquals(13, request.age());
+        assertEquals(13, db.queryForObject("select age from class_requests where id=?", Integer.class, request.id()));
+        assertEquals(8, db.queryForObject("select grade from class_requests where id=?", Integer.class, request.id()));
         assertEquals("alex", request.username());
         assertEquals("PENDING", accounts.list(session).get(0).status());
         assertEquals(0, db.queryForObject("select count(*) from class_students", Integer.class));
-        assertThrows(ResponseStatusException.class, () -> requests.submit(92L, 82L, form));
         requests.updateStatus(83L, 92L, request.id(), new ClassRequestController.StatusRequest("ACCEPTED", null));
         entityManager.flush();
         var rows = accounts.list(session);

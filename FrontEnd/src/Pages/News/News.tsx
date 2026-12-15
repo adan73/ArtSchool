@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import NewsBox from "../components/NewsBox/NewsBox";
 import { getNews, type NewsPost } from "../News/NewsLogic";
 import "./News.css";
@@ -209,7 +208,6 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
         </section>
       </main>
 
-      {!hostLayout && <Footer />}
     </div>
   );
 }

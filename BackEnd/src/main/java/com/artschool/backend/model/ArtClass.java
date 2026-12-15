@@ -16,8 +16,11 @@ public class ArtClass {
     private String name;
     private String category;
 
-    @Column(name = "age_group")
-    private String ageGroup;
+    @Column(name = "grade_group")
+    private String gradeGroup;
+
+    public String getGradeGroup() { return gradeGroup; }
+    public void setGradeGroup(String gradeGroup) { this.gradeGroup = gradeGroup; }
 
     @Column(columnDefinition = "text")
     private String description;
@@ -59,13 +62,7 @@ public class ArtClass {
         this.category = category;
     }
 
-    public String getAgeGroup() {
-        return ageGroup;
-    }
 
-    public void setAgeGroup(String ageGroup) {
-        this.ageGroup = ageGroup;
-    }
 
     public String getDescription() {
         return description;

@@ -3,5 +3,5 @@ CREATE TABLE IF NOT EXISTS class_students (
   class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   enrolled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE (class_id, user_id)
+  request_id BIGINT UNIQUE REFERENCES class_requests(id) ON DELETE CASCADE
 );

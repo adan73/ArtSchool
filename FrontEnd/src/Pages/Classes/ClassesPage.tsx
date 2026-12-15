@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { getClasses, type ArtClass } from "./ClassesLogic";
+import { classGroupLabel, usesGrades, getClasses, type ArtClass } from "./ClassesLogic";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import ClassSignup from "../components/ClassSign/ClassSignup";
 import ClassesHost from "./ClassesHost";
 import "./Classes.css";
@@ -92,7 +91,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
               className={selectedCategory === "adults" ? "active" : ""}
               onClick={() => setSelectedCategory("adults")}
             >
-              Adults 18+
+              Adults
             </button>
 
             <button
@@ -224,7 +223,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                 <div className="class-detail" key={artClass.id}>
                   <div className="class-detail-top">
                     <h3>{artClass.name}</h3>
-                    <span>{artClass.ageGroup || "All ages"}</span>
+                    <span>{classGroupLabel(artClass)}</span>
                   </div>
 
                   <p className="class-detail-schedule">{scheduleText}</p>
@@ -245,9 +244,9 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                         name={artClass.name}
                         day={firstSchedule.dayOfWeek}
                         time={`${firstSchedule.startTime.slice(0, 5)}–${firstSchedule.endTime.slice(0, 5)}`}
-                        ageGroup={artClass.ageGroup || ""}
+                        gradeGroup={classGroupLabel(artClass)}
+                        schoolClass={usesGrades(artClass.category)}
                         totalClasses={12}
-                        price={600}
                         capacity={artClass.maxStudents ?? 0}
                         registeredCount={artClass.enrolledStudents ?? 0}
                       />
@@ -258,7 +257,6 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
             })}
         </section>
       </main>
-      {!hostLayout && <Footer />}{" "}
     </div>
   );
 }

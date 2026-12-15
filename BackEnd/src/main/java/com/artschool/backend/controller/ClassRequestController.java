@@ -47,6 +47,7 @@ public ClassRequestController(
     public record SubmitRequest(
         String fullName,
         Integer age,
+        Integer grade,
         String phone,
         String email,
         String notes
@@ -63,6 +64,7 @@ public ClassRequestController(
         String className,
         String fullName,
         Integer age,
+        Integer grade,
         String phone,
         String email,
         String notes,
@@ -96,6 +98,7 @@ public ClassRequestController(
             getClassName(request.getClassId()),
             request.getFullName(),
             request.getAge(),
+            request.getGrade(),
             request.getPhone(),
             request.getEmail(),
             request.getNotes(),
@@ -123,9 +126,7 @@ public ClassRequestController(
             input.fullName() == null ||
             input.fullName().isBlank() ||
             input.fullName().length() > 150 ||
-            input.age() == null ||
-            input.age() < 4 ||
-            input.age() > 100 ||
+            !ClassRequest.validLevel(input.age(), input.grade()) ||
             input.phone() == null ||
             input.phone().isBlank() ||
             input.phone().length() > 40 ||
@@ -146,19 +147,12 @@ public ClassRequestController(
 
         if (accountId != null) {
             jdbcTemplate.queryForObject("select id from users where id = ? for update", Long.class, accountId);
-            if (!jdbcTemplate.queryForList("""
-                    select class_id from class_requests
-                    where account_id = ? and class_id = ? and status in ('PENDING','ACCEPTED')
-                    union all
-                    select class_id from class_students where user_id = ? and class_id = ?
-                    """, Long.class, accountId, classId, accountId, classId).isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Already registered for this class");
-            }
             request.setAccountId(accountId);
         }
         request.setClassId(classId);
         request.setFullName(input.fullName().trim());
         request.setAge(input.age());
+        request.setGrade(input.grade());
         request.setPhone(input.phone().trim());
         request.setEmail(input.email().trim());
         request.setNotes(
@@ -177,6 +171,7 @@ try {
     emailService.sendNewRegistrationEmail(
         saved.getFullName(),
         saved.getAge(),
+        saved.getGrade(),
         saved.getPhone(),
         saved.getEmail(),
         result.className(),
@@ -312,8 +307,8 @@ return ResponseEntity
 
             if (request.getAccountId() != null) {
                 try {
-                    jdbcTemplate.update("insert into class_students (class_id, user_id) values (?, ?)",
-                            classId, request.getAccountId());
+                    jdbcTemplate.update("insert into class_students (class_id, user_id, request_id) values (?, ?, ?)",
+                            classId, request.getAccountId(), request.getId());
                 } catch (org.springframework.dao.DuplicateKeyException duplicate) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Already enrolled");
                 }

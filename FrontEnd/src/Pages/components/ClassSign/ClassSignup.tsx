@@ -7,9 +7,9 @@ interface ClassSignupProps {
   name: string;
   day: string;
   time: string;
-  ageGroup: string;
+  gradeGroup: string;
+  schoolClass: boolean;
   totalClasses?: number;
-  price: number;
   description?: string;
   capacity: number;
   registeredCount: number;
@@ -20,15 +20,17 @@ export default function ClassSignup({
   name,
   day,
   time,
-  ageGroup,
+  gradeGroup,
+  schoolClass,
   totalClasses = 12,
-  price,
   description,
   capacity,
   registeredCount,
 }: ClassSignupProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [registeredAs, setRegisteredAs] = useState<string | null>(null);
+  const [contact, setContact] = useState({ phone: "", email: "" });
+  const [studentName, setStudentName] = useState("");
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -54,6 +56,8 @@ export default function ClassSignup({
   }, [isOpen]);
 
   const openModal = () => {
+    setContact({ phone: "", email: "" });
+    setSubmitError("");
     setSubmitted(false);
     setIsOpen(true);
   };
@@ -71,7 +75,8 @@ export default function ClassSignup({
 
     const signupData = {
       fullName: String(formData.get("fullName") || "").trim(),
-      age: Number(formData.get("age")),
+      age: formData.get("age") ? Number(formData.get("age")) : null,
+      grade: formData.get("grade") ? Number(formData.get("grade")) : null,
       phone: String(formData.get("phone") || "").trim(),
       email: String(formData.get("email") || "").trim(),
       notes: String(formData.get("notes") || "").trim(),
@@ -89,14 +94,13 @@ export default function ClassSignup({
         body: JSON.stringify(signupData),
       });
 
-      if (response.status === 409) {
-        throw new Error("You already have a request or enrollment for this class. Check My classes in your profile.");
-      }
       if (!response.ok) {
         throw new Error("Could not submit your request. Please try again.");
       }
 
       const result = await response.json();
+      setContact({ phone: signupData.phone, email: signupData.email });
+      setStudentName(signupData.fullName);
       setRegisteredAs(result.username ?? null);
       setSubmitted(true);
     } catch (error) {
@@ -159,7 +163,7 @@ export default function ClassSignup({
 
                     <span>{time}</span>
 
-                    <span>{ageGroup}</span>
+                    <span>{gradeGroup}</span>
                   </div>
 
                   {description && (
@@ -179,39 +183,31 @@ export default function ClassSignup({
                     <strong>{time}</strong>
                     <span>Class time</span>
                   </div>
-
-                  <div className="signup-detail">
-                    <strong>&#8362;{price}</strong>
-                    <span>Total price</span>
-                  </div>
                 </div>
 
                 {/* FORM */}
 
                 <form className="signup-form" onSubmit={handleSubmit}>
-                  <div className="signup-form-row">
-                    <label>
+                  <label>
                       <span>Student full name *</span>
 
                       <input
                         type="text"
                         name="fullName"
+                        autoFocus
                         placeholder="Student full name"
                         required
                       />
                     </label>
 
+                  <div className="signup-form-row">
                     <label>
-                      <span>Age *</span>
-
-                      <input
-                        type="number"
-                        name="age"
-                        placeholder="Age"
-                        min={4}
-                        max={100}
-                        required
-                      />
+                      <span>Student age{!schoolClass && " *"}</span>
+                      <input type="number" name="age" min={4} max={100} required={!schoolClass} placeholder="Example: 13" />
+                    </label>
+                    <label>
+                      <span>School grade{schoolClass && " *"}</span>
+                      <input type="number" name="grade" min={1} max={12} required={schoolClass} placeholder="Example: 8" />
                     </label>
                   </div>
 
@@ -221,6 +217,7 @@ export default function ClassSignup({
                     <input
                       type="tel"
                       name="phone"
+                      defaultValue={contact.phone}
                       placeholder="050-000-0000"
                       required
                     />
@@ -232,6 +229,7 @@ export default function ClassSignup({
                     <input
                       type="email"
                       name="email"
+                      defaultValue={contact.email}
                       placeholder="you@email.com"
                       required
                     />
@@ -265,8 +263,11 @@ export default function ClassSignup({
                   </svg>
                 </div>
                 <h2 id="signup-title">Request received</h2>
-                <p>Thanks for signing up for <strong>{name}</strong>. We'll contact you soon to confirm your place.</p>
+                <p>We received the request for <strong>{studentName}</strong> to join <strong>{name}</strong>. We'll contact you to confirm their place.</p>
                 {registeredAs && <small>Submitted as @{registeredAs}</small>}
+                <button type="button" className="signup-another" onClick={() => setSubmitted(false)}>
+                  + Register another student
+                </button>
                 <div className="signup-confirm-actions">
                   {registeredAs && <Link to="/profile" state={{ openClasses: true }}>View my classes</Link>}
                   <button type="button" autoFocus onClick={closeModal}>Done</button>

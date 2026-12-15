@@ -1,3 +1,4 @@
+import Footer from "./Pages/components/Footer/Footer";
 import ProfilePage from "./Pages/Auth/ProfilePage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -75,6 +76,7 @@ function App() {
           }
         />
       </Routes>
+      <Footer />
     </BrowserRouter>
   );
 }

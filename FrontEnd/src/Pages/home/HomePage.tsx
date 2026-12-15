@@ -1,7 +1,6 @@
 import HomeHostPage from "./HomeHostPage";
 import Navbar from "../components/Navbar/Navbar";
 import HomeSlider from "../components/HomeSlider/HomeSlider";
-import Footer from "../components/Footer/Footer";
 import ArtistsLine from "../components/ArtistsLine/ArtistsLine";
 
 import { Link } from "react-router-dom";
@@ -26,7 +25,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     settings, setSettings, catalog, errors,
   } = useHomeLogic();
 
-  const featuredImage = featuredArtwork?.artImage;
+  const featuredImage = settings.classImage || featuredArtwork?.artImage || classImage;
   const shopFailed = errors.includes("shop");
   const show = (key: string) => !settings.hidden.includes(key);
   if (loading && !editMode) return <>{!hostLayout && <Navbar />}<main className="homepage" aria-busy="true" /></>;
@@ -63,29 +62,11 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
           </div>}
 
           {show("painting") && <div className="classes-image">
-            {featuredImage ? (
-              <>
-                <img
-                  src={featuredImage}
-                  alt={featuredArtwork.artName}
-                  onClick={openImage}
-                />
-
-                <p className="Artist_of_the_month">
-                  {settings.painting === featuredArtwork.id ? "Featured" : "Latest"} Painting: {featuredArtwork.artName}
-                  {" - "}
-                  {featuredArtwork.artistName}
-                </p>
-              </>
-            ) : (
-              <>
-                <img src={classImage} alt="Art classes" onClick={openImage} />
-                <p className="Artist_of_the_month">
-                  {loading
-                    ? "Loading latest painting..."
-                    : "Featured painting coming soon"}
-                </p>
-              </>
+            <img src={featuredImage} alt={featuredArtwork?.artName || "Art classes"} onClick={openImage} />
+            {featuredArtwork && (
+              <p className="Artist_of_the_month">
+                {featuredArtwork.artName} - {featuredArtwork.artistName}
+              </p>
             )}
           </div>}
 
@@ -101,7 +82,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
               </button>
 
               <img
-                src={featuredImage || classImage}
+                src={featuredImage}
                 alt={featuredArtwork?.artName || "Art classes"}
                 onClick={(e) => e.stopPropagation()}
               />
@@ -199,7 +180,6 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
         </section>}
       </main>
 
-      <Footer />
     </div>
   );
 }

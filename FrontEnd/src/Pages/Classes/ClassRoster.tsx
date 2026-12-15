@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import type { ArtClass } from "./ClassesLogic";
+import { type ArtClass } from "./ClassesLogic";
 import "./ClassRoster.css";
 
 type Student = {
@@ -7,6 +7,7 @@ type Student = {
   username: string | null;
   fullName: string;
   age: number | null;
+  grade: number | null;
   phone: string;
   email: string;
   notes: string | null;
@@ -65,7 +66,8 @@ export default function ClassRoster({ current, classes, onBack, refresh }: Props
     const data = new FormData(event.currentTarget);
     const target = targets.find(item => item.id === Number(destination));
     const body = action === "Edit" ? {
-      fullName: data.get("fullName"), age: Number(data.get("age")), phone: data.get("phone"),
+      fullName: data.get("fullName"), age: data.get("age") ? Number(data.get("age")) : null,
+      grade: data.get("grade") ? Number(data.get("grade")) : null, phone: data.get("phone"),
       email: data.get("email"), notes: data.get("notes"),
     } : action === "Move" ? { destinationId: Number(destination) } : undefined;
     setBusy(true);
@@ -76,10 +78,10 @@ export default function ClassRoster({ current, classes, onBack, refresh }: Props
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (response.status === 409) throw new Error("The class is full or this account already has a registration there.");
+      if (response.status === 409) throw new Error("The class is full or the enrollment changed. Reload the roster and try again.");
       if (response.status === 403) throw new Error("Sign in as a host to make changes.");
       if (response.status === 404) throw new Error("The class or enrollment changed. Reload the roster.");
-      if (response.status === 400) throw new Error("Check the student's name, age, phone and email.");
+      if (response.status === 400) throw new Error("Check the student's name, grade, age, phone and email.");
       if (!response.ok) throw new Error("Could not save changes. Please retry.");
       setNotice(action === "Move" ? student.fullName + " moved to " + target?.name + "."
         : action === "Remove" ? student.fullName + " removed from " + current.name + "." : "Student details saved.");
@@ -111,7 +113,8 @@ export default function ClassRoster({ current, classes, onBack, refresh }: Props
               <p>These details apply to this registration only. The account holder's profile stays unchanged.</p>
               <div className="roster-fields">
                 <label>Student full name<input name="fullName" required maxLength={150} defaultValue={student.fullName} /></label>
-                <label>Age<input name="age" type="number" required min={4} max={100} defaultValue={student.age ?? ""} /></label>
+                <label>Student age<input name="age" type="number" min={4} max={100} defaultValue={student.age ?? ""} /></label>
+                <label>School grade<input name="grade" type="number" min={1} max={12} defaultValue={student.grade ?? ""} /></label>
                 <label>Phone<input name="phone" type="tel" required maxLength={40} defaultValue={student.phone} /></label>
                 <label>Contact email<input name="email" type="email" required maxLength={255} defaultValue={student.email} /></label>
               </div>
@@ -150,7 +153,7 @@ export default function ClassRoster({ current, classes, onBack, refresh }: Props
         {visible?.map(row => (
           <article key={row.key}>
             <div>
-              <strong>{row.fullName}</strong>{row.age && <span> &middot; Age {row.age}</span>}
+              <strong>{row.fullName}</strong>{row.grade && <span> &middot; Grade {row.grade}</span>}{row.age && <span> &middot; Age {row.age}</span>}
               <div>{row.username ? "@" + row.username : "Guest"} &middot; {row.email} {row.phone}</div>
               {row.notes && <details><summary>Notes</summary>{row.notes}</details>}
             </div>

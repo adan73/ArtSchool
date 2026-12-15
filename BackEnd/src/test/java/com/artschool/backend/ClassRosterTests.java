@@ -23,7 +23,7 @@ class ClassRosterTests {
     @Autowired AccountController accounts;
     MockHttpSession host = new MockHttpSession();
     MockHttpSession member = new MockHttpSession();
-    Details edit = new Details("Sam Lee", 12, "123", "sam@example.org", "Monday");
+    Details edit = new Details("Sam Lee", 13, 8, "123", "sam@example.org", "Monday");
 
     @BeforeEach
     void setup() {
@@ -38,6 +38,17 @@ class ClassRosterTests {
         db.update("insert into class_students(user_id,class_id) values(52,11)");
     }
 
+    @Autowired ClassGradeMigration grades;
+    @Autowired com.artschool.backend.repository.ArtClassRepository classes;
+
+    @Test
+    void classesLoadWithoutLegacyAgeGroup() {
+        db.update("update classes set grade_group='Grades 6-8' where id=11");
+        grades.run(null);
+        assertEquals("Grades 6-8", classes.findById(11L).orElseThrow().getGradeGroup());
+        assertEquals(2,classes.findAll().size());
+    }
+
     int count(int id) {
         return db.queryForObject("select enrolled_students from classes where id=?", Integer.class,id);
     }
@@ -49,6 +60,8 @@ class ClassRosterTests {
         var students = roster.list(host,11);
         assertEquals(1,students.size());
         key = students.get(0).key();
+        assertEquals(8, students.get(0).grade());
+        assertEquals(13, students.get(0).age());
         assertEquals("Sam Lee",students.get(0).fullName());
         assertEquals("parent@test.org",db.queryForObject("select email from users where id=52",String.class));
         roster.move(host,11,key,new Transfer(12));
@@ -57,7 +70,7 @@ class ClassRosterTests {
         assertEquals(1,count(12));
         assertEquals(1,accounts.list(member).size());
         assertEquals("Paint",accounts.list(member).get(0).className());
-        roster.edit(host,12,key,new Details("Alex Lee",13,"555","alex@test.org",""));
+        roster.edit(host,12,key,new Details("Alex Lee",13,null,"555","alex@test.org",""));
         assertEquals("Alex Lee",accounts.list(member).get(0).fullName());
         roster.remove(host,12,key);
         assertEquals(0,count(12));
@@ -65,7 +78,7 @@ class ClassRosterTests {
     }
 
     @Test
-    void rejectsUnauthorizedFullAndDuplicateTransfers() {
+    void blocksUnauthorizedAndFullTransfersButAllowsSiblings() {
         String key = roster.list(host,11).get(0).key();
         assertThrows(ResponseStatusException.class,()->roster.list(member,11));
         assertThrows(ResponseStatusException.class,()->roster.remove(member,11,key));
@@ -73,10 +86,10 @@ class ClassRosterTests {
         assertThrows(ResponseStatusException.class,()->roster.move(host,11,key,new Transfer(12)));
         db.update("update classes set enrolled_students=1 where id=12");
         db.update("insert into class_students(user_id,class_id) values(52,12)");
-        assertThrows(ResponseStatusException.class,()->roster.move(host,11,key,new Transfer(12)));
-        assertEquals(1,count(11));
-        assertEquals(1,count(12));
-        assertEquals(1,roster.list(host,11).size());
+        roster.move(host,11,key,new Transfer(12));
+        assertEquals(0,count(11));
+        assertEquals(2,count(12));
+        assertEquals(2,roster.list(host,12).size());
     }
 
     @Test

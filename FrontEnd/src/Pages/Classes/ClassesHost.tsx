@@ -2,7 +2,7 @@ import ClassRoster from "./ClassRoster";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import {
-  addClass,
+  addClass, formatSchoolGrade, classGroupLabel,
   deleteClass,
   getClasses,
   updateClass,
@@ -15,7 +15,7 @@ import "./Classes.css";
 const blank = (): ClassInput => ({
   name: "",
   category: "kids",
-  ageGroup: "",
+  gradeGroup: "",
   description: "",
   teacher: "",
   maxStudents: 20,
@@ -98,7 +98,7 @@ export default function ClassesHost() {
     setForm({
       name: artClass.name ?? "",
       category: artClass.category ?? "kids",
-      ageGroup: artClass.ageGroup ?? "",
+      gradeGroup: artClass.gradeGroup ?? "",
       description: artClass.description ?? "",
       teacher: artClass.teacher ?? "",
       maxStudents: artClass.maxStudents ?? 20,
@@ -143,10 +143,11 @@ export default function ClassesHost() {
     setMessage("");
 
     try {
+      const input = { ...form, gradeGroup: formatSchoolGrade(form.gradeGroup) };
       if (editingId === null) {
-        await addClass(form);
+        await addClass(input);
       } else {
-        await updateClass(editingId, form);
+        await updateClass(editingId, input);
       }
 
       await refresh();
@@ -299,13 +300,14 @@ export default function ClassesHost() {
             </label>
 
             <label>
-              Age group
+              School grade
               <input
-                value={form.ageGroup}
+                placeholder="Grade 8, Grades 6-8 or All grades"
+                value={form.gradeGroup}
                 onChange={(e) =>
                   setForm({
                     ...form,
-                    ageGroup: e.target.value,
+                    gradeGroup: e.target.value,
                   })
                 }
               />
@@ -528,7 +530,7 @@ export default function ClassesHost() {
                 <h3>{artClass.name}</h3>
 
                 <p>
-                  {artClass.category}
+                  {artClass.category} &middot; {classGroupLabel(artClass)}
 
                   {(artClass.schedules ?? []).map((schedule) => (
                     <span key={schedule.id}>

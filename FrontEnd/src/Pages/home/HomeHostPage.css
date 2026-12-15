@@ -4,7 +4,8 @@ body:has(.home-editor) {
 
 .home-editor {
   width: min(94%, 960px);
-  margin: 32px auto;
+  margin: 32px auto 0;
+  display: flow-root;
   color: #282429;
   line-height: 1.5;
   text-align: left;

@@ -1,36 +1,65 @@
-import { Link } from "react-router-dom";
 import "./Footer.css";
 
-function Footer() {
+export default function Footer() {
+  function backToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   return (
     <footer className="footer">
       <div className="footer-content">
-
         <div className="footer-school">
-          <h3>Art School</h3>
-          <p>Create. Learn. Grow.</p>
-        </div>
-
-        <div className="footer-links">
-          <Link to="/">Home</Link>
-          <Link to="/classes">Classes</Link>
-          <Link to="/artists">Artists</Link>
-          <Link to="/events">Events</Link>
-          <Link to="/shop">Shop</Link>
+          <h2>48 Art Center</h2>
+          <p>Welcome to our studio. Explore student artwork, join a class, or get in touch to find a place to start.</p>
         </div>
 
         <div className="footer-contact">
-          <p>info@artschool.com</p>
-          <p>050-000-0000</p>
+          <h3>Get in touch</h3>
+          <address>
+            <a href="mailto:artsstudio48@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <path d="m3 6 9 7 9-7" />
+              </svg>
+              artsstudio48@gmail.com
+            </a>
+            <a href="tel:0506833280">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h3l2 5-2.5 2.5a16 16 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2 2C10.2 20.4 3.6 13.8 3 5a2 2 0 0 1 2-2Z" />
+              </svg>
+              <bdi dir="ltr">0506833280</bdi>
+            </a>
+          </address>
         </div>
 
+        <div className="footer-social">
+          <h3>Social media</h3>
+          <div>
+            <span role="img" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4.3" />
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span role="img" aria-label="Facebook" title="Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" stroke="none" d="M14 22v-9h3.1l.6-3.6H14V7c0-1.1.5-1.8 1.9-1.8H18V2.1C17 2 16 1.9 15 1.9c-3.2 0-5 1.9-5 5.1v2.4H7V13h3v9z" />
+              </svg>
+            </span>
+          </div>
+        </div>
       </div>
-
       <div className="footer-bottom">
-        <p>© 2026 Art School. All rights reserved.</p>
+        <small>&copy; {new Date().getFullYear()} 48 Art Center. All rights reserved.</small>
+        <button type="button" onClick={backToTop}>
+          Back to top
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
+        </button>
       </div>
     </footer>
   );
 }
-
-export default Footer;

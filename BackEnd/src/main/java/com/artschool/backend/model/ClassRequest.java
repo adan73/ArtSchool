@@ -17,8 +17,18 @@ public class ClassRequest {
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
-    @Column(nullable = false)
     private Integer age;
+
+    private Integer grade;
+
+    public Integer getGrade() { return grade; }
+    public void setGrade(Integer grade) { this.grade = grade; }
+
+    public static boolean validLevel(Integer age, Integer grade) {
+        return (age != null || grade != null)
+                && (age == null || (age >= 4 && age <= 100))
+                && (grade == null || (grade >= 1 && grade <= 12));
+    }
 
     @Column(nullable = false, length = 40)
     private String phone;

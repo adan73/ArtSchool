@@ -7,7 +7,8 @@ interface ClassRequest {
   className: string;
   username: string | null;
   fullName: string;
-  age: number;
+  age: number | null;
+  grade: number | null;
   phone: string;
   email: string;
   notes: string;
@@ -138,7 +139,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
         let message = "Failed to update request.";
 
         if (response.status === 409) {
-          message = "This request was already decided, the account is enrolled, or the class is full.";
+          message = "This request was already decided or the class is full.";
         }
 
         throw new Error(message);
@@ -381,8 +382,12 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               </div>
 
               <div>
-                <span>Age</span>
-                <strong>{selected.age}</strong>
+                <span>School grade</span>
+                <strong>{selected.grade ? "Grade " + selected.grade : "Not provided"}</strong>
+              </div>
+              <div>
+                <span>Student age</span>
+                <strong>{selected.age ?? "Not provided"}</strong>
               </div>
 
               <div>
@@ -498,11 +503,11 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                 type="button"
                 onClick={() =>
                   setDeclineReason(
-                    "This class is not suitable for the applicant's age group."
+                    "This class is not suitable for the applicant's level."
                   )
                 }
               >
-                Age group not suitable
+                Level not suitable
               </button>
 
               <button

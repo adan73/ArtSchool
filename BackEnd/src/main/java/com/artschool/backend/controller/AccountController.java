@@ -36,7 +36,7 @@ public class AccountController {
             from class_requests r
             join users u on u.id = r.account_id
             left join classes c on c.id = r.class_id
-            left join class_students s on s.user_id = u.id and s.class_id = r.class_id
+            left join class_students s on s.request_id = r.id
                 and r.status = 'ACCEPTED'
             where r.account_id = ?
             union all
@@ -45,10 +45,7 @@ public class AccountController {
             from class_students s
             join users u on u.id = s.user_id
             join classes c on c.id = s.class_id
-            where s.user_id = ? and not exists (
-                select 1 from class_requests r where r.class_id = s.class_id
-                and r.account_id = s.user_id and r.status = 'ACCEPTED'
-            )
+            where s.user_id = ? and s.request_id is null
             order by 5 desc
             """, (rs, i) -> new Registration(rs.getLong(1), rs.getString(2), rs.getString(3),
                 rs.getString(4), rs.getObject(5, LocalDateTime.class), rs.getString(6),
@@ -74,9 +71,10 @@ public class AccountController {
             if (requestId != null && (statuses.isEmpty() || !List.of("PENDING", "ACCEPTED").contains(statuses.get(0))))
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             long seats = statuses.stream().filter("ACCEPTED"::equals).count();
-            if (requestId == null || seats > 0) {
-                int removed = db.update("delete from class_students where user_id = ? and class_id = ?", owner, classId);
-                seats = Math.max(seats, removed);
+            // Linked seats are deleted by the request FK. Only count standalone rows separately.
+            if (requestId == null) {
+                seats += db.update("delete from class_students where user_id=? and class_id=? and request_id is null",
+                        owner, classId);
             }
             if (seats > 0) db.update("update classes set enrolled_students = greatest(0, enrolled_students - ?) where id = ?",
                     (int) seats, classId);
@@ -95,10 +93,8 @@ public class AccountController {
             """, Long.class, id, userId);
         if (classes.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         int removed = db.update("""
-            delete from class_students where id = ? and user_id = ?
-            and not exists (select 1 from class_requests where account_id = ?
-                and class_id = ? and status = 'ACCEPTED')
-            """, id, userId, userId, classes.get(0));
+            delete from class_students where id = ? and user_id = ? and class_id = ? and request_id is null
+            """, id, userId, classes.get(0));
         if (removed != 1) throw new ResponseStatusException(HttpStatus.CONFLICT);
         db.update("update classes set enrolled_students = greatest(0, enrolled_students - 1) where id = ?", classes.get(0));
     }

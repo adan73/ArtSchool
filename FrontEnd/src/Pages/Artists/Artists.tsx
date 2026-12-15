@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import ArtistsBox from "../components/ArtistsBox/ArtistsBox";
 import { getArtists, type ArtistsPost } from "./ArtistsLogic";
 import ArtistsHost from "./ArtistsHost";
@@ -28,7 +27,11 @@ function Artists({
   }, [editMode]);
 
   if (editMode) {
-    return <ArtistsHost />;
+    return (
+      <div className="Artists-page">
+        <ArtistsHost />
+      </div>
+    );
   }
 
   return (
@@ -59,7 +62,6 @@ function Artists({
         </section>
       </main>
 
-      {!hostLayout && <Footer />}
     </div>
   );
 }

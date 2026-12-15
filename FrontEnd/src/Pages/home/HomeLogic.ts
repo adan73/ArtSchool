@@ -119,7 +119,7 @@ function useHomeLogic() {
     catalog: { paintings, artists, news, events, products },
     imageOpen, openImage: () => setImageOpen(true), closeImage: () => setImageOpen(false),
     artists: selected(artists, settings.artists, artists),
-    featuredArtwork: paintings.find(a => a.id === settings.painting) ?? paintings[0],
+    featuredArtwork: settings.classImage ? undefined : paintings.find(a => a.id === settings.painting),
     latestNews: news.find(n => n.id === settings.news) ?? news[0],
     latestEvent: events.find(e => e.id === settings.event) ?? events[0],
     shopProducts: selected(products, settings.products, products.slice(0, 4)),

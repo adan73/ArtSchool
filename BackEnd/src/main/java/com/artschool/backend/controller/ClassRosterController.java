@@ -1,5 +1,6 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.model.ClassRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,8 +19,8 @@ public class ClassRosterController {
     public ClassRosterController(JdbcTemplate db) { this.db = db; }
 
     public record Student(String key, Long accountId, String username, String fullName,
-                          Integer age, String phone, String email, String notes) {}
-    public record Details(String fullName, Integer age, String phone, String email, String notes) {}
+                          Integer age, Integer grade, String phone, String email, String notes) {}
+    public record Details(String fullName, Integer age, Integer grade, String phone, String email, String notes) {}
     public record Transfer(long destinationId) {}
 
     private void requireHost(HttpSession session) {
@@ -31,21 +32,18 @@ public class ClassRosterController {
     // A linked request and enrollment describe one student. Keep guest and standalone rows visible.
     private List<Student> students(long classId) {
         return db.query("""
-            select concat('request-',r.id), r.account_id, u.username, r.full_name, r.age, r.phone, r.email, r.notes
+            select concat('request-',r.id), r.account_id, u.username, r.full_name, r.age, r.grade, r.phone, r.email, r.notes
             from class_requests r left join users u on u.id = r.account_id
             where r.class_id = ? and r.status = 'ACCEPTED'
             union all
             select concat('enrollment-',s.id), s.user_id, u.username,
                    coalesce(nullif(trim(concat(u.first_name,' ',u.last_name)),''),u.username),
-                   null, '', u.email, ''
+                   null, null, '', u.email, ''
             from class_students s join users u on u.id = s.user_id
-            where s.class_id = ? and not exists (
-                select 1 from class_requests r where r.account_id = s.user_id
-                and r.class_id = s.class_id and r.status = 'ACCEPTED'
-            ) order by 4, 1
+            where s.class_id = ? and s.request_id is null order by 4, 1
             """, (rs, i) -> new Student(rs.getString(1), rs.getObject(2, Long.class),
-                rs.getString(3), rs.getString(4), rs.getObject(5, Integer.class), rs.getString(6),
-                rs.getString(7), rs.getString(8)), classId, classId);
+                rs.getString(3), rs.getString(4), rs.getObject(5, Integer.class), rs.getObject(6, Integer.class), rs.getString(7),
+                rs.getString(8), rs.getString(9)), classId, classId);
     }
 
     @GetMapping
@@ -86,7 +84,7 @@ public class ClassRosterController {
                      @RequestBody Details data) {
         Student student = lock(session, classId, key, classId);
         if (data.fullName() == null || data.fullName().isBlank() || data.fullName().length() > 150 ||
-            data.age() == null || data.age() < 4 || data.age() > 100 ||
+            !ClassRequest.validLevel(data.age(), data.grade()) ||
             data.phone() == null || data.phone().isBlank() || data.phone().length() > 40 ||
             data.email() == null || data.email().length() > 255 ||
             !data.email().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
@@ -94,17 +92,30 @@ public class ClassRosterController {
         String notes = data.notes() == null ? "" : data.notes().trim();
         if (key.startsWith("request-")) {
             db.update("""
-                update class_requests set full_name=?, age=?, phone=?, email=?, notes=?
+                update class_requests set full_name=?, age=?, grade=?, phone=?, email=?, notes=?
                 where id=? and class_id=? and status='ACCEPTED'
-                """, data.fullName().trim(), data.age(), data.phone().trim(), data.email().trim(),
+                """, data.fullName().trim(), data.age(), data.grade(), data.phone().trim(), data.email().trim(),
                     notes, rowId(student), classId);
         } else {
-            db.update("""
-                insert into class_requests(class_id,account_id,full_name,age,phone,email,notes,status,created_at)
-                select class_id,user_id,?,?,?,?,?,'ACCEPTED',coalesce(enrolled_at,current_timestamp)
-                from class_students where id=? and class_id=?
-                """, data.fullName().trim(), data.age(), data.phone().trim(), data.email().trim(),
-                    notes, rowId(student), classId);
+            // Legacy enrollment without a request. Attach only the new record for this student.
+            var keys = new org.springframework.jdbc.support.GeneratedKeyHolder();
+            db.update(connection -> {
+                var statement = connection.prepareStatement("""
+                    insert into class_requests(class_id,account_id,full_name,age,grade,phone,email,notes,status,created_at)
+                    select class_id,user_id,?,?,?,?,?,?,'ACCEPTED',coalesce(enrolled_at,current_timestamp)
+                    from class_students where id=? and class_id=? and request_id is null
+                    """, new String[]{"id"});
+                statement.setString(1, data.fullName().trim());
+                statement.setObject(2, data.age());
+                statement.setObject(3, data.grade());
+                statement.setString(4, data.phone().trim());
+                statement.setString(5, data.email().trim());
+                statement.setString(6, notes);
+                statement.setLong(7, rowId(student));
+                statement.setLong(8, classId);
+                return statement;
+            }, keys);
+            db.update("update class_students set request_id=? where id=?", keys.getKey(), rowId(student));
         }
     }
 
@@ -116,11 +127,6 @@ public class ClassRosterController {
         long target = transfer.destinationId();
         Student student = lock(session, classId, key, target);
         if (classId == target) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        if (student.accountId() != null && !db.queryForList("""
-            select class_id from class_requests where class_id=? and account_id=? and status in ('PENDING','ACCEPTED')
-            union all select class_id from class_students where class_id=? and user_id=?
-            """, Long.class, target, student.accountId(), target, student.accountId()).isEmpty())
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already registered");
         if (db.update("""
             update classes set enrolled_students=enrolled_students+1
             where id=? and enrolled_students < max_students
@@ -128,11 +134,13 @@ public class ClassRosterController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Class full");
         if (key.startsWith("request-"))
             db.update("update class_requests set class_id=? where id=? and class_id=?", target, rowId(student), classId);
-        if (student.accountId() != null) {
-            int updated = db.update("update class_students set class_id=? where class_id=? and user_id=?",
-                    target, classId, student.accountId());
-            if (updated == 0)
-                db.update("insert into class_students(class_id,user_id) values(?,?)", target, student.accountId());
+        if (key.startsWith("enrollment-")) {
+            db.update("update class_students set class_id=? where id=?", target, rowId(student));
+        } else if (student.accountId() != null) {
+            int changed = db.update("update class_students set class_id=? where request_id=?", target, rowId(student));
+            if (changed == 0)
+                db.update("insert into class_students(class_id,user_id,request_id) values(?,?,?)",
+                        target, student.accountId(), rowId(student));
         }
         releaseSeat(classId);
     }
@@ -144,8 +152,8 @@ public class ClassRosterController {
         Student student = lock(session, classId, key, classId);
         if (key.startsWith("request-"))
             db.update("delete from class_requests where id=? and class_id=?", rowId(student), classId);
-        if (student.accountId() != null)
-            db.update("delete from class_students where user_id=? and class_id=?", student.accountId(), classId);
+        else
+            db.update("delete from class_students where id=? and class_id=?", rowId(student), classId);
         releaseSeat(classId);
     }
 

@@ -1,8 +1,8 @@
 .artists-host {
   width: 100%;
   max-width: 1400px;
-  margin: 34px auto;
-  padding: 30px 20px 80px;
+  margin: 34px auto 0;
+  padding: 30px 20px 24px;
   color: #171717;
 
 }

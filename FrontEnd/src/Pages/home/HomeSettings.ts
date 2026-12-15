@@ -40,6 +40,7 @@ export const defaults = {
   hidden: [] as string[],
   artists: [] as number[],
   products: [] as number[],
+  classImage: null as string | null,
   painting: null as number | null,
   news: null as number | null,
   event: null as number | null,

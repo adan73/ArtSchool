@@ -1,5 +1,14 @@
 .host-toolbar + .homepage .home > .home-slider:first-child { margin-top: 0; }
 
+.homepage .home {
+  display: flow-root;
+  padding-bottom: 24px;
+}
+
+.homepage .home > :last-child {
+  margin-bottom: 0;
+}
+
 .homepage{
   background-color: #e9e7e7f9;
   min-height: 100vh;}

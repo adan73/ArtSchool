@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import "./AuthPage.css";
 
 type Mode = "login" | "signup";
@@ -38,5 +37,5 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   <label>Password<input required type="password" minLength={signup ? 8 : undefined} autoComplete={signup ? "new-password" : "current-password"} value={values.password} onChange={e=>update("password",e.target.value)} placeholder={signup ? "At least 8 characters" : "Your password"} /></label>
   {error && <p className="auth-error" role="alert">{error}</p>}{success && <p className="auth-success" role="status">{success} {signup && <Link to="/login">Log in</Link>}</p>}
   <button className="auth-submit" disabled={busy}>{busy ? "Please wait…" : signup ? "Create account" : "Log in"}<span aria-hidden="true">→</span></button>
-  </form><p className="auth-switch">{signup ? "Already have an account?" : "New to ArtSchool?"} <Link to={signup ? "/login" : "/signup"} onClick={()=>{setError("");setSuccess("");setValues({username:"",email:"",password:"",firstName:"",lastName:""});}}>{signup ? "Log in" : "Create an account"}</Link></p><button className="auth-back" onClick={()=>navigate("/")}>← Back to ArtSchool</button></div></section></main><Footer /></>;
+  </form><p className="auth-switch">{signup ? "Already have an account?" : "New to ArtSchool?"} <Link to={signup ? "/login" : "/signup"} onClick={()=>{setError("");setSuccess("");setValues({username:"",email:"",password:"",firstName:"",lastName:""});}}>{signup ? "Log in" : "Create an account"}</Link></p><button className="auth-back" onClick={()=>navigate("/")}>← Back to ArtSchool</button></div></section></main></>;
 }

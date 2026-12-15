@@ -1,6 +1,5 @@
 import ExhibitionFlipBook from "./FlipBook/ExhibitionFlipBook";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import useStudentsLogic from "./StudentsLogic";
 import "./Students.css";
 import StudentHost from "./StudentHost";
@@ -180,7 +179,6 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
         )}
       </main>
 
-      <Footer />
     </div>
   );
 }
