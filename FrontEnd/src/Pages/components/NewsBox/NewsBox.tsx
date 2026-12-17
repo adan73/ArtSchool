@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../../language";
 import "./NewsBox.css";
 
 interface NewsBoxProps {
@@ -13,7 +14,9 @@ export default function NewsBox({
   date,
   images,
 }: NewsBoxProps) {
-  const formattedDate = new Date(date).toLocaleDateString("en-US", {
+  const t = useTranslation();
+  const localize = usePostTranslation();
+  const formattedDate = new Date(date).toLocaleDateString(t("en-US"), {
   year: "numeric",
   month: "long",
   day: "numeric",
@@ -23,9 +26,9 @@ export default function NewsBox({
       <div className="news-box-content">
        <span className="news-box-date">{formattedDate}</span>
 
-        <h2>{title}</h2>
+        <h2>{localize(title)}</h2>
 
-        <p>{details}</p>
+        <p>{localize(details)}</p>
       </div>
 
       {images.length > 0 && (
@@ -34,7 +37,7 @@ export default function NewsBox({
             <div className="news-box-image" key={`${image}-${index}`}>
               <img
                 src={image}
-                alt={`${title} ${index + 1}`}
+                alt={`${localize(title)} ${index + 1}`}
               />
             </div>
           ))}

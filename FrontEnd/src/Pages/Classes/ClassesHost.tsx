@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import ClassRoster from "./ClassRoster";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -39,6 +40,7 @@ const days = [
 ];
 
 export default function ClassesHost() {
+  const t = useTranslation();
   const [classes, setClasses] = useState<ArtClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -230,8 +232,8 @@ export default function ClassesHost() {
     <div className="classes-host">
       <header className="classes-host-header">
         <div>
-          <h1>Manage Classes</h1>
-          <p>Organize your classes and weekly schedule.</p>
+          <h1>{t("Manage Classes")}</h1>
+          <p>{t("Organize your classes and weekly schedule.")}</p>
         </div>
 
         <div className="classes-host-header-actions">
@@ -240,7 +242,7 @@ export default function ClassesHost() {
             className="classes-host-requests-btn"
             onClick={() => setShowRequests(true)}
           >
-            Requests
+            {t("Requests")}
           </button>
 
           <button
@@ -248,26 +250,26 @@ export default function ClassesHost() {
             className="classes-host-add-btn"
             onClick={openAdd}
           >
-            + Add Class
+            {t("+ Add Class")}
           </button>
         </div>
       </header>
 
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{t(message)}</p>}
 
       {error && (
         <p role="alert" style={{ color: "#a33" }}>
-          {error}
+          {t(error)}
         </p>
       )}
 
       {formOpen && (
         <section ref={formRef} className="classes-host-form-panel">
-          <h2>{editingId === null ? "Add Class" : "Edit Class"}</h2>
+          <h2>{editingId === null ? t("Add Class") : t("Edit Class")}</h2>
 
           <form onSubmit={save} className="classes-host-form">
             <label>
-              Class name
+              {t("Class name")}
               <input
                 required
                 maxLength={255}
@@ -282,7 +284,7 @@ export default function ClassesHost() {
             </label>
 
             <label>
-              Category
+              {t("Category")}
               <select
                 value={form.category}
                 onChange={(e) =>
@@ -292,17 +294,17 @@ export default function ClassesHost() {
                   })
                 }
               >
-                <option value="kids">Kids</option>
-                <option value="teens">Teens</option>
-                <option value="adults">Adults</option>
-                <option value="college">College Preparation</option>
+                <option value="kids">{t("Kids")}</option>
+                <option value="teens">{t("Teens")}</option>
+                <option value="adults">{t("Adults")}</option>
+                <option value="college">{t("College Preparation")}</option>
               </select>
             </label>
 
             <label>
-              School grade
+              {t("School grade")}
               <input
-                placeholder="Grade 8, Grades 6-8 or All grades"
+                placeholder={t("Grade 8, Grades 6-8 or All grades")}
                 value={form.gradeGroup}
                 onChange={(e) =>
                   setForm({
@@ -314,7 +316,7 @@ export default function ClassesHost() {
             </label>
 
             <label>
-              Teacher
+              {t("Teacher")}
               <input
                 value={form.teacher}
                 onChange={(e) =>
@@ -327,7 +329,7 @@ export default function ClassesHost() {
             </label>
 
             <label>
-              Description
+              {t("Description")}
               <textarea
                 rows={3}
                 value={form.description}
@@ -341,7 +343,7 @@ export default function ClassesHost() {
             </label>
 
             <label>
-              Maximum Students
+              {t("Maximum Students")}
               <input
                 type="number"
                 min={1}
@@ -357,12 +359,12 @@ export default function ClassesHost() {
               />
             </label>
 
-            <h3>Weekly schedule</h3>
+            <h3>{t("Weekly schedule")}</h3>
 
             {form.schedules.map((schedule, index) => (
               <div className="classes-host-schedule-row" key={index}>
                 <label>
-                  Day
+                  {t("Day")}
                   <select
                     value={schedule.dayOfWeek}
                     onChange={(e) =>
@@ -381,14 +383,14 @@ export default function ClassesHost() {
                   >
                     {days.map((day) => (
                       <option key={day} value={day}>
-                        {day}
+                        {t(day)}
                       </option>
                     ))}
                   </select>
                 </label>
 
                 <label>
-                  Start
+                  {t("Start")}
                   <input
                     type="time"
                     required
@@ -410,7 +412,7 @@ export default function ClassesHost() {
                 </label>
 
                 <label>
-                  End
+                  {t("End")}
                   <input
                     type="time"
                     required
@@ -441,7 +443,7 @@ export default function ClassesHost() {
                     }))
                   }
                 >
-                  Remove time
+                  {t("Remove time")}
                 </button>
               </div>
             ))}
@@ -463,16 +465,16 @@ export default function ClassesHost() {
                 }))
               }
             >
-              + Add schedule
+              {t("+ Add schedule")}
             </button>
 
             <div className="classes-host-form-actions">
               <button type="submit" disabled={busy}>
                 {busy
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editingId === null
-                    ? "Create Class"
-                    : "Save Changes"}
+                    ? t("Create Class")
+                    : t("Save Changes")}
               </button>
 
               <button
@@ -480,7 +482,7 @@ export default function ClassesHost() {
                 disabled={busy}
                 onClick={() => setFormOpen(false)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
@@ -489,28 +491,28 @@ export default function ClassesHost() {
 
       <section className="classes-host-stats">
         <div className="classes-host-stat">
-          <p>Total Classes</p>
+          <p>{t("Total Classes")}</p>
           <h2>{loading ? "—" : classes.length}</h2>
         </div>
 
         <div className="classes-host-stat">
-          <p>Enrolled Students</p>
+          <p>{t("Enrolled Students")}</p>
           <h2>{hasCapacity ? totalEnrolled : "—"}</h2>
         </div>
 
         <div className="classes-host-stat">
-          <p>Available Seats</p>
+          <p>{t("Available Seats")}</p>
           <h2>{hasCapacity ? availableSeats : "—"}</h2>
         </div>
       </section>
 
       <section className="classes-host-list">
-        <h2>Weekly Classes</h2>
+        <h2>{t("Weekly Classes")}</h2>
 
-        {loading && <p>Loading classes...</p>}
+        {loading && <p>{t("Loading classes...")}</p>}
 
         {!loading && classes.length === 0 && (
-          <p>No classes found in the database.</p>
+          <p>{t("No classes found in the database.")}</p>
         )}
 
         {classes.map((artClass) => {
@@ -530,25 +532,25 @@ export default function ClassesHost() {
                 <h3>{artClass.name}</h3>
 
                 <p>
-                  {artClass.category} &middot; {classGroupLabel(artClass)}
+                  {t(artClass.category)} &middot; {t(classGroupLabel(artClass))}
 
                   {(artClass.schedules ?? []).map((schedule) => (
                     <span key={schedule.id}>
                       {" "}
-                      · {schedule.dayOfWeek} · {schedule.startTime.slice(0, 5)}{" "}
+                      · {t(schedule.dayOfWeek)} · {schedule.startTime.slice(0, 5)}{" "}
                       – {schedule.endTime.slice(0, 5)}
                     </span>
                   ))}
                 </p>
 
-                {!artClass.schedules?.length && <p>No schedule assigned</p>}
+                {!artClass.schedules?.length && <p>{t("No schedule assigned")}</p>}
               </div>
 
               <div className="classes-host-capacity">
                 <span>
                   {hasData
-                    ? `${enrolled}/${capacity} students`
-                    : "Student capacity unavailable"}
+                    ? `${enrolled}/${capacity} ${t("students")}`
+                    : t("Student capacity unavailable")}
                 </span>
 
                 <div className="classes-host-progress">
@@ -563,14 +565,14 @@ export default function ClassesHost() {
 
               <div className="classes-host-actions">
                 <button type="button" disabled={busy} onClick={() => setRosterId(artClass.id)}>
-                  Students
+                  {t("Students")}
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => openEdit(artClass)}
                 >
-                  Edit
+                  {t("Edit")}
                 </button>
 
                 <button
@@ -578,7 +580,7 @@ export default function ClassesHost() {
                   disabled={busy}
                   onClick={() => setClassToDelete(artClass)}
                 >
-                  Delete
+                  {t("Delete")}
                 </button>
               </div>
             </div>
@@ -603,16 +605,15 @@ export default function ClassesHost() {
           >
             <div className="classes-modal-icon">!</div>
 
-            <h2 id="delete-class-title">Delete Class?</h2>
+            <h2 id="delete-class-title">{t("Delete Class?")}</h2>
 
             <p id="delete-class-description">
-              Are you sure you want to delete{" "}
-              <strong>{classToDelete.name}</strong>?
+              {t("Are you sure you want to delete")}{" "}
+              <strong>{classToDelete.name}</strong>{t("?")}
             </p>
 
             <p className="classes-modal-warning">
-              This will also remove the class's schedules. This action cannot be
-              undone.
+              {t("This will also remove the class's schedules. This action cannot be undone.")}
             </p>
 
             <div className="classes-modal-actions">
@@ -622,7 +623,7 @@ export default function ClassesHost() {
                 disabled={busy}
                 onClick={() => setClassToDelete(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -631,7 +632,7 @@ export default function ClassesHost() {
                 disabled={busy}
                 onClick={() => remove(classToDelete)}
               >
-                {busy ? "Deleting..." : "Yes, Delete"}
+                {busy ? t("Deleting...") : t("Yes, Delete")}
               </button>
             </div>
           </div>

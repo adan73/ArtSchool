@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 
 import {
   useEffect,
@@ -15,6 +16,7 @@ type SelectedPhoto = {
 };
 
 export default function NewsHost() {
+  const t = useTranslation();
   const [news, setNews] = useState<NewsPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -270,8 +272,8 @@ export default function NewsHost() {
     <div className="news-host">
       <header className="news-host-header">
         <div>
-          <h1>Manage News</h1>
-          <p>Create, edit, and publish your art school news.</p>
+          <h1>{t("Manage News")}</h1>
+          <p>{t("Create, edit, and publish your art school news.")}</p>
         </div>
 
         <button
@@ -280,19 +282,19 @@ export default function NewsHost() {
           disabled={busy}
           onClick={openAdd}
         >
-          + Add News
+          {t("+ Add News")}
         </button>
       </header>
 
       {message && (
         <p role="status" className="news-host-success">
-          {message}
+          {t(message)}
         </p>
       )}
 
       {error && (
         <p role="alert" className="news-host-error">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -303,9 +305,9 @@ export default function NewsHost() {
         >
           <div className="news-host-form-heading">
             <h2>
-              {editingId === null ? "Add News" : "Edit News"}
+              {editingId === null ? t("Add News") : t("Edit News")}
             </h2>
-            <p>Share an announcement, event, or article.</p>
+            <p>{t("Share an announcement, event, or article.")}</p>
           </div>
 
           <form
@@ -314,12 +316,12 @@ export default function NewsHost() {
           >
             {/* TITLE */}
             <label>
-              News Title
+              {t("News Title")}
               <input
                 type="text"
                 required
                 maxLength={255}
-                placeholder="Enter your news title..."
+                placeholder={t("Enter your news title...")}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -327,11 +329,11 @@ export default function NewsHost() {
 
             {/* DETAILS */}
             <label>
-              News Details
+              {t("News Details")}
               <textarea
                 required
                 rows={12}
-                placeholder="Write your news article here..."
+                placeholder={t("Write your news article here...")}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
               />
@@ -339,10 +341,9 @@ export default function NewsHost() {
 
             {/* MULTIPLE PHOTOS */}
             <div className="news-host-photos-section">
-              <h3>Article Photos</h3>
+              <h3>{t("Article Photos")}</h3>
               <p>
-                Add multiple photos. You can remove any photo
-                before saving.
+                {t("Add multiple photos. You can remove any photo before saving.")}
               </p>
 
               <label className="news-host-upload">
@@ -350,9 +351,9 @@ export default function NewsHost() {
                   +
                 </span>
 
-                <strong>Choose Photos</strong>
+                <strong>{t("Choose Photos")}</strong>
                 <span>
-                  JPG, PNG, WebP or GIF — maximum 10 MB each
+                  {t("JPG, PNG, WebP or GIF — maximum 10 MB each")}
                 </span>
 
                 <input
@@ -424,10 +425,10 @@ export default function NewsHost() {
                 disabled={busy}
               >
                 {busy
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editingId === null
-                    ? "Publish News"
-                    : "Save Changes"}
+                    ? t("Publish News")
+                    : t("Save Changes")}
               </button>
 
               <button
@@ -435,7 +436,7 @@ export default function NewsHost() {
                 disabled={busy}
                 onClick={cancelForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
@@ -444,12 +445,12 @@ export default function NewsHost() {
 
       {/* PUBLISHED ARTICLES */}
       <section className="news-host-list">
-        <h2>Published News</h2>
+        <h2>{t("Published News")}</h2>
 
-        {loading && <p>Loading news...</p>}
+        {loading && <p>{t("Loading news...")}</p>}
 
         {!loading && news.length === 0 && (
-          <p>No news published yet.</p>
+          <p>{t("No news published yet.")}</p>
         )}
 
         {news.map((post) => (
@@ -462,7 +463,7 @@ export default function NewsHost() {
 
               <p className="news-host-date">
                 {post.createdAt
-                  ? new Date(post.createdAt).toLocaleDateString()
+                  ? new Date(post.createdAt).toLocaleDateString(t("en-GB"))
                   : ""}
               </p>
 
@@ -471,7 +472,7 @@ export default function NewsHost() {
               </p>
 
               <span>
-                {post.images?.length ?? 0} photos
+                {post.images?.length ?? 0} {t("photos")}
               </span>
             </div>
 
@@ -481,7 +482,7 @@ export default function NewsHost() {
                 disabled={busy}
                 onClick={() => openEdit(post)}
               >
-                Edit
+                {t("Edit")}
               </button>
 
               <button
@@ -489,7 +490,7 @@ export default function NewsHost() {
                 disabled={busy}
                 onClick={() => setDeleteTarget(post)}
               >
-                Delete
+                {t("Delete")}
               </button>
             </div>
           </article>
@@ -516,15 +517,15 @@ export default function NewsHost() {
             aria-labelledby="news-delete-title"
           >
             <h2 id="news-delete-title">
-              Delete News?
+              {t("Delete News?")}
             </h2>
 
             <p>
-              Are you sure you want to delete{" "}
-              <strong>{deleteTarget.title}</strong>?
+              {t("Are you sure you want to delete")}{" "}
+              <strong>{deleteTarget.title}</strong>{t("?")}
             </p>
 
-            <p>This action cannot be undone.</p>
+            <p>{t("This action cannot be undone.")}</p>
 
             <div className="news-host-modal-actions">
               <button
@@ -532,7 +533,7 @@ export default function NewsHost() {
                 disabled={busy}
                 onClick={() => setDeleteTarget(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -540,7 +541,7 @@ export default function NewsHost() {
                 disabled={busy}
                 onClick={() => removeNews(deleteTarget)}
               >
-                {busy ? "Deleting..." : "Yes, Delete"}
+                {busy ? t("Deleting...") : t("Yes, Delete")}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
 import ArtistsBox from "../components/ArtistsBox/ArtistsBox";
@@ -14,6 +15,7 @@ function Artists({
   editMode = false,
   hostLayout = false,
 }: ArtistsProps) {
+  const t = useTranslation();
   const [artists, setArtists] = useState<ArtistsPost[]>([]);
 
   useEffect(() => {
@@ -40,13 +42,13 @@ function Artists({
 
       <main className="Artists-main">
         <section className="Artists-header">
-          <h1>Artists</h1>
-          <p>some words about artists idk</p>
+          <h1>{t("Artists")}</h1>
+          <p>{t("Meet our artists and explore their work.")}</p>
         </section>
 
         <section className="Artists-list">
           {artists.length === 0 ? (
-            <p className="Artists-empty">No artists yet.</p>
+            <p className="Artists-empty">{t("No artists yet.")}</p>
           ) : (
             artists.map((artist) => (
               <ArtistsBox

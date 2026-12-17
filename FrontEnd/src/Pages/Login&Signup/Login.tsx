@@ -1,8 +1,10 @@
+import { useTranslation } from "../../language";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import "../Auth/AuthPage.css";
 
 export default function Login() {
+  const t = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -52,44 +54,44 @@ if (user.isHost) {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">ARTSCHOOL</div>
+        <div className="auth-logo">{t("ARTSCHOOL")}</div>
 
-        <h1>Welcome Back</h1>
+        <h1>{t("Welcome Back")}</h1>
         <p className="auth-subtitle">
-          Sign in to continue your creative journey.
+          {t("Sign in to continue your creative journey.")}
         </p>
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t("Email")}</label>
           <input
             id="email"
             type="email"
-            placeholder="Enter your email"
+            placeholder={t("Enter your email")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">{t("Password")}</label>
           <input
             id="password"
             type="password"
-            placeholder="Enter your password"
+            placeholder={t("Enter your password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
-          {error && <p className="auth-error">{error}</p>}
-          {message && <p className="auth-success">{message}</p>}
+          {error && <p className="auth-error">{t(error)}</p>}
+          {message && <p className="auth-success">{t(message)}</p>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Signing in..." : "Log In"}
+            {loading ? t("Signing in...") : t("Log In")}
           </button>
         </form>
 
         <p className="auth-footer">
-          Don't have an account? <Link to="/signup">Sign Up</Link>
+          {t("Don't have an account?")} <Link to="/signup">{t("Sign Up")}</Link>
         </p>
       </div>
     </main>

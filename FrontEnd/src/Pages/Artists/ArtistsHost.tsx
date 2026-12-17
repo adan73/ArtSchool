@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import {
   useEffect,
   useRef,
@@ -38,6 +39,7 @@ const emptyArtwork: ArtworkForm = {
 };
 
 export default function ArtistsHost() {
+  const t = useTranslation();
   const [artists, setArtists] = useState<ArtistsPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -381,9 +383,9 @@ useEffect(() => {
     <div className="artists-host">
       <header className="artists-host-header">
         <div>
-          <h1>Manage Artists</h1>
+          <h1>{t("Manage Artists")}</h1>
           <p>
-            Publish artist profiles and manage their artwork galleries.
+            {t("Publish artist profiles and manage their artwork galleries.")}
           </p>
         </div>
 
@@ -393,19 +395,19 @@ useEffect(() => {
           disabled={busy}
           onClick={openAddArtist}
         >
-          + Add Artist
+          {t("+ Add Artist")}
         </button>
       </header>
 
       {error && (
         <p className="artists-host-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
       {message && (
         <p className="artists-host-success" role="status">
-          {message}
+          {t(message)}
         </p>
       )}
 
@@ -416,13 +418,13 @@ useEffect(() => {
   >
           <h2>
             {editingArtistId === null
-              ? "Add Artist"
-              : "Edit Artist"}
+              ? t("Add Artist")
+              : t("Edit Artist")}
           </h2>
 
           <form onSubmit={saveArtist} className="artists-host-form">
             <label>
-              Full Name
+              {t("Full Name")}
               <input
                 required
                 maxLength={255}
@@ -433,12 +435,12 @@ useEffect(() => {
                     fullName: e.target.value,
                   })
                 }
-                placeholder="Artist's full name"
+                placeholder={t("Artist's full name")}
               />
             </label>
 
             <label>
-              Specialization
+              {t("Specialization")}
               <input
                 required
                 maxLength={255}
@@ -449,12 +451,12 @@ useEffect(() => {
                     specialization: e.target.value,
                   })
                 }
-                placeholder="e.g. Painting, Sculpture"
+                placeholder={t("e.g. Painting, Sculpture")}
               />
             </label>
 
             <label>
-              Biography
+              {t("Biography")}
               <textarea
                 required
                 maxLength={255}
@@ -466,13 +468,13 @@ useEffect(() => {
                     bio: e.target.value,
                   })
                 }
-                placeholder="Tell visitors about the artist..."
+                placeholder={t("Tell visitors about the artist...")}
               />
-              <small>{artistForm.bio.length}/255 characters</small>
+              <small>{artistForm.bio.length}{t("/255 characters")}</small>
             </label>
 
             <label>
-              Profile Photo
+              {t("Profile Photo")}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
@@ -485,7 +487,7 @@ useEffect(() => {
 
             {profilePreview && !removeProfile && (
               <div className="artists-host-preview">
-                <img src={profilePreview} alt="Profile preview" />
+                <img src={profilePreview} alt={t("Profile preview")} />
                 <button
                   type="button"
                   onClick={() => {
@@ -494,7 +496,7 @@ useEffect(() => {
                     setRemoveProfile(true);
                   }}
                 >
-                  Remove Photo
+                  {t("Remove Photo")}
                 </button>
               </div>
             )}
@@ -506,10 +508,10 @@ useEffect(() => {
                 disabled={busy}
               >
                 {busy
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editingArtistId === null
-                    ? "Publish Artist"
-                    : "Save Changes"}
+                    ? t("Publish Artist")
+                    : t("Save Changes")}
               </button>
 
               <button
@@ -517,7 +519,7 @@ useEffect(() => {
                 disabled={busy}
                 onClick={closeArtistForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
@@ -531,12 +533,12 @@ useEffect(() => {
   >
           <h2>
             {editingArtworkId === null
-              ? "Add Artwork"
-              : "Edit Artwork"}
+              ? t("Add Artwork")
+              : t("Edit Artwork")}
           </h2>
 
           <p>
-            Artist:{" "}
+            {t("Artist:")}{" "}
             <strong>
               {artists.find((a) => a.id === artworkArtistId)?.fullName}
             </strong>
@@ -544,7 +546,7 @@ useEffect(() => {
 
           <form onSubmit={saveArtwork} className="artists-host-form">
             <label>
-              Artwork Name
+              {t("Artwork Name")}
               <input
                 required
                 maxLength={255}
@@ -559,7 +561,7 @@ useEffect(() => {
             </label>
 
             <label>
-              Artwork Date
+              {t("Artwork Date")}
               <input
                 type="date"
                 required
@@ -574,7 +576,7 @@ useEffect(() => {
             </label>
 
             <label>
-              Description
+              {t("Description")}
               <textarea
                 required
                 maxLength={255}
@@ -588,12 +590,12 @@ useEffect(() => {
                 }
               />
               <small>
-                {artworkForm.description.length}/255 characters
+                {artworkForm.description.length}{t("/255 characters")}
               </small>
             </label>
 
             <label>
-              Artwork Photo
+              {t("Artwork Photo")}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
@@ -606,7 +608,7 @@ useEffect(() => {
 
             {artworkPreview && !removeArtworkImage && (
               <div className="artists-host-preview">
-                <img src={artworkPreview} alt="Artwork preview" />
+                <img src={artworkPreview} alt={t("Artwork preview")} />
                 <button
                   type="button"
                   onClick={() => {
@@ -615,7 +617,7 @@ useEffect(() => {
                     setRemoveArtworkImage(true);
                   }}
                 >
-                  Remove Photo
+                  {t("Remove Photo")}
                 </button>
               </div>
             )}
@@ -627,10 +629,10 @@ useEffect(() => {
                 disabled={busy}
               >
                 {busy
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editingArtworkId === null
-                    ? "Add Artwork"
-                    : "Save Changes"}
+                    ? t("Add Artwork")
+                    : t("Save Changes")}
               </button>
 
               <button
@@ -638,7 +640,7 @@ useEffect(() => {
                 disabled={busy}
                 onClick={closeArtworkForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
@@ -646,12 +648,12 @@ useEffect(() => {
       )}
 
       <section className="artists-host-list">
-        <h2>Published Artists</h2>
+        <h2>{t("Published Artists")}</h2>
 
-        {loading && <p>Loading artists...</p>}
+        {loading && <p>{t("Loading artists...")}</p>}
 
         {!loading && artists.length === 0 && (
-          <p>No artists published yet.</p>
+          <p>{t("No artists published yet.")}</p>
         )}
 
         {artists.map((artist) => (
@@ -665,7 +667,7 @@ useEffect(() => {
                 />
               ) : (
                 <div className="artists-host-avatar artists-host-placeholder">
-                  No Photo
+                  {t("No Photo")}
                 </div>
               )}
 
@@ -683,7 +685,7 @@ useEffect(() => {
                   disabled={busy}
                   onClick={() => openEditArtist(artist)}
                 >
-                  Edit Artist
+                  {t("Edit Artist")}
                 </button>
 
                 <button
@@ -692,7 +694,7 @@ useEffect(() => {
                   disabled={busy}
                   onClick={() => setDeleteArtistTarget(artist)}
                 >
-                  Delete Artist
+                  {t("Delete Artist")}
                 </button>
               </div>
             </div>
@@ -700,7 +702,7 @@ useEffect(() => {
             <div className="artists-host-gallery">
               <div className="artists-host-gallery-heading">
                 <h4>
-                  Artworks ({artist.artworks?.length ?? 0})
+                  {t("Artworks (")}{artist.artworks?.length ?? 0})
                 </h4>
 
                 <button
@@ -709,12 +711,12 @@ useEffect(() => {
                   disabled={busy}
                   onClick={() => openAddArtwork(artist.id)}
                 >
-                  + Add Artwork
+                  {t("+ Add Artwork")}
                 </button>
               </div>
 
               {!artist.artworks?.length && (
-                <p>No artworks added yet.</p>
+                <p>{t("No artworks added yet.")}</p>
               )}
 
               <div className="artists-host-artworks">
@@ -730,7 +732,7 @@ useEffect(() => {
                       />
                     ) : (
                       <div className="artists-host-no-image">
-                        No Image
+                        {t("No Image")}
                       </div>
                     )}
 
@@ -746,7 +748,7 @@ useEffect(() => {
                           openEditArtwork(artist.id, artwork)
                         }
                       >
-                        Edit
+                        {t("Edit")}
                       </button>
 
                       <button
@@ -760,7 +762,7 @@ useEffect(() => {
                           })
                         }
                       >
-                        Delete
+                        {t("Delete")}
                       </button>
                     </div>
                   </div>
@@ -778,12 +780,12 @@ useEffect(() => {
             role="alertdialog"
             aria-modal="true"
           >
-            <h2>Delete Artist?</h2>
+            <h2>{t("Delete Artist?")}</h2>
             <p>
-              Delete <strong>{deleteArtistTarget.fullName}</strong>
-              {" "}and all their artworks?
+              {t("Delete")} <strong>{deleteArtistTarget.fullName}</strong>
+              {" "}{t("and all their artworks?")}
             </p>
-            <p>This cannot be undone.</p>
+            <p>{t("This cannot be undone.")}</p>
 
             <div className="artists-host-actions">
               <button
@@ -791,7 +793,7 @@ useEffect(() => {
                 disabled={busy}
                 onClick={() => setDeleteArtistTarget(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -800,7 +802,7 @@ useEffect(() => {
                 className="artists-host-danger"
                 onClick={deleteArtist}
               >
-                {busy ? "Deleting..." : "Yes, Delete"}
+                {busy ? t("Deleting...") : t("Yes, Delete")}
               </button>
             </div>
           </div>
@@ -814,12 +816,12 @@ useEffect(() => {
             role="alertdialog"
             aria-modal="true"
           >
-            <h2>Delete Artwork?</h2>
+            <h2>{t("Delete Artwork?")}</h2>
             <p>
-              Delete{" "}
-              <strong>{deleteArtworkTarget.artwork.artName}</strong>?
+              {t("Delete")}{" "}
+              <strong>{deleteArtworkTarget.artwork.artName}</strong>{t("?")}
             </p>
-            <p>This cannot be undone.</p>
+            <p>{t("This cannot be undone.")}</p>
 
             <div className="artists-host-actions">
               <button
@@ -827,7 +829,7 @@ useEffect(() => {
                 disabled={busy}
                 onClick={() => setDeleteArtworkTarget(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -836,7 +838,7 @@ useEffect(() => {
                 className="artists-host-danger"
                 onClick={deleteArtwork}
               >
-                {busy ? "Deleting..." : "Yes, Delete"}
+                {busy ? t("Deleting...") : t("Yes, Delete")}
               </button>
             </div>
           </div>

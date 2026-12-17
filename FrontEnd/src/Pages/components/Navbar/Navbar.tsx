@@ -1,3 +1,4 @@
+import { useTranslation, LanguageButton } from "../../../language";
 import {
   NavLink,
   Link,
@@ -17,6 +18,7 @@ type CurrentUser = {
 };
 
 function Navbar() {
+  const t = useTranslation();
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,41 +112,42 @@ function Navbar() {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to={homePath} className="navbar-logo" onClick={closeMenus}>
-          <img src={logo} alt="Art School Logo" />
+          <img src={logo} alt={t("Art School Logo")} />
         </Link>
 
         <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
           <NavLink to={homePath} end className={navClass} onClick={closeMenus}>
-            Home
+            {t("Home")}
           </NavLink>
 
           <NavLink to={classesPath} className={navClass} onClick={closeMenus}>
-            Classes
+            {t("Classes")}
           </NavLink>
 
           <NavLink to={newsPath} className={navClass} onClick={closeMenus}>
-            News
+            {t("News")}
           </NavLink>
 
           <NavLink to={artistsPath} className={navClass} onClick={closeMenus}>
-            Artists
+            {t("Artists")}
           </NavLink>
 
           <NavLink to={studentsPath} className={navClass} onClick={closeMenus}>
-            Students
+            {t("Students")}
           </NavLink>
 
           <NavLink to={eventsPath} className={navClass} onClick={closeMenus}>
-            Events &amp; Parties
+            {t("Events & Parties")}
           </NavLink>
 
           <NavLink to="/shop" className={navClass} onClick={closeMenus}>
-            Online Shop
+            {t("Online Shop")}
           </NavLink>
         </div>
 
         {/* Account */}
         <div className="navbar-actions">
+          <LanguageButton />
           <div className="account-area" ref={accountRef}>
             <button
               type="button"
@@ -152,7 +155,7 @@ function Navbar() {
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               aria-label={
-                user ? `Account menu for ${user.username}` : "Account menu"
+                user ? `${t("Account menu for")} ${user.username}` : t("Account menu")
               }
               onClick={() => setAccountOpen(!accountOpen)}
             >
@@ -185,11 +188,11 @@ function Navbar() {
                 {user ? (
                   <>
                     <span className="account-greeting">
-                      Signed in as <strong>{user.username}</strong>
+                      {t("Signed in as")} <strong>{user.username}</strong>
                     </span>
 
                     <Link role="menuitem" to="/profile" onClick={closeMenus}>
-                      Profile
+                      {t("Profile")}
                     </Link>
 
                     <button
@@ -197,17 +200,17 @@ function Navbar() {
                       role="menuitem"
                       onClick={handleLogout}
                     >
-                      Log Out
+                      {t("Log Out")}
                     </button>
                   </>
                 ) : (
                   <>
                     <Link role="menuitem" to="/login" onClick={closeMenus}>
-                      Log In
+                      {t("Log In")}
                     </Link>
 
                     <Link role="menuitem" to="/signup" onClick={closeMenus}>
-                      Sign Up
+                      {t("Sign Up")}
                     </Link>
                   </>
                 )}
@@ -220,7 +223,7 @@ function Navbar() {
             type="button"
             className="hamburger"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation"
+            aria-label={t("Toggle navigation")}
             aria-expanded={menuOpen}
           >
             <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">

@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../../language";
 
 import {
   useArtistsBoxLogic,
@@ -22,6 +23,8 @@ export default function ArtistsBox({
   bio,
   artworks = [],
 }: ArtistsBoxProps) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   const {
     selectedArt,
     openArtwork,
@@ -42,16 +45,16 @@ export default function ArtistsBox({
           <h2>{fullName}</h2>
 
           <span className="Artists-box-specialization">
-            {specialization}
+            {localize(specialization)}
           </span>
 
-          <p className="Artists-box-bio">{bio}</p>
+          <p className="Artists-box-bio">{localize(bio)}</p>
         </div>
       </div>
 
       {artworks.length > 0 && (
         <div className="Artists-box-gallery">
-          <h3>Artworks</h3>
+          <h3>{t("Artworks")}</h3>
 
           <div className="Artists-box-images">
             {artworks.map((art) => (
@@ -60,11 +63,11 @@ export default function ArtistsBox({
                 type="button"
                 className="Artists-box-image"
                 onClick={() => openArtwork(art)}
-                aria-label={`View ${art.artName}`}
+                aria-label={`View ${localize(art.artName)}`}
               >
                 <img
                   src={art.artImage}
-                  alt={art.artName}
+                  alt={localize(art.artName)}
                 />
               </button>
             ))}
@@ -82,14 +85,14 @@ export default function ArtistsBox({
             className="Artists-modal Artists-modal-animated"
             role="dialog"
             aria-modal="true"
-            aria-label={selectedArt.artName}
+            aria-label={localize(selectedArt.artName)}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               className="Artists-modal-close"
               onClick={closeArtwork}
-              aria-label="Close artwork"
+              aria-label={t("Close artwork")}
             >
               &times;
             </button>
@@ -97,27 +100,27 @@ export default function ArtistsBox({
             <div className="Artists-modal-image">
               <img
                 src={selectedArt.artImage}
-                alt={selectedArt.artName}
+                alt={localize(selectedArt.artName)}
               />
             </div>
 
             <div className="Artists-modal-details">
-              <h2>{selectedArt.artName}</h2>
+              <h2>{localize(selectedArt.artName)}</h2>
 
               <span className="Artists-modal-artist">
-                By {fullName}
+                {t("By")} {fullName}
               </span>
 
               <div className="Artists-modal-section">
-                <h4>Date Created</h4>
+                <h4>{t("Date Created")}</h4>
                 <p>
                   {formatArtworkDate(selectedArt.artDate)}
                 </p>
               </div>
 
               <div className="Artists-modal-section">
-                <h4>Description</h4>
-                <p>{selectedArt.description}</p>
+                <h4>{t("Description")}</h4>
+                <p>{localize(selectedArt.description)}</p>
               </div>
             </div>
           </div>

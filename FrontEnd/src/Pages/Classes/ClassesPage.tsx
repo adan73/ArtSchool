@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../language";
 import { useEffect, useState } from "react";
 import { classGroupLabel, usesGrades, getClasses, type ArtClass } from "./ClassesLogic";
 import Navbar from "../components/Navbar/Navbar";
@@ -24,6 +25,8 @@ export default function ClassesPage({
 }
 
 function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   const [selectedCategory, setSelectedCategory] = useState<Category>("all");
 
   const [classes, setClasses] = useState<ArtClass[]>([]);
@@ -59,57 +62,55 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
       {!hostLayout && <Navbar />}
       <main className="classes-main">
         <section className="classes-header">
-          <h1>Find Your Class</h1>
+          <h1>{t("Find Your Class")}</h1>
 
           <p>
-            Explore our weekly schedule and find the class that works best for
-            you and your family.
+            {t("Explore our weekly schedule and find the class that works best for you and your family.")}
           </p>
           <section className="class-filters">
             <button
               className={selectedCategory === "all" ? "active" : ""}
               onClick={() => setSelectedCategory("all")}
             >
-              All Classes
+              {t("All Classes")}
             </button>
 
             <button
               className={selectedCategory === "kids" ? "active" : ""}
               onClick={() => setSelectedCategory("kids")}
             >
-              Kids
+              {t("Kids")}
             </button>
 
             <button
               className={selectedCategory === "teens" ? "active" : ""}
               onClick={() => setSelectedCategory("teens")}
             >
-              Teens 12–18
+              {t("Teens 12–18")}
             </button>
 
             <button
               className={selectedCategory === "adults" ? "active" : ""}
               onClick={() => setSelectedCategory("adults")}
             >
-              Adults
+              {t("Adults")}
             </button>
 
             <button
               className={selectedCategory === "college" ? "active" : ""}
               onClick={() => setSelectedCategory("college")}
             >
-              College Preparation
+              {t("College Preparation")}
             </button>
           </section>
         </section>
 
         <section className="schedule-section">
           <div className="schedule-heading">
-            <h2>Weekly Schedule</h2>
+            <h2>{t("Weekly Schedule")}</h2>
 
             <p>
-              View the weekly class times and select the category that interests
-              you.
+              {t("View the weekly class times and select the category that interests you.")}
             </p>
           </div>
 
@@ -119,7 +120,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
 
               {days.map((day) => (
                 <div className="day-header" key={day}>
-                  {day}
+                  {t(day)}
                 </div>
               ))}
             </div>
@@ -176,7 +177,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                               }px`,
                             }}
                           >
-                            <strong>{artClass.name}</strong>
+                            <strong>{localize(artClass.name)}</strong>
 
                             <span>
                               {schedule.startTime.slice(0, 5)}–
@@ -193,10 +194,9 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
 
         <section className="class-details-section">
           <div className="class-details-heading">
-            <h2>Class Details</h2>
+            <h2>{t("Class Details")}</h2>
             <p>
-              Learn more about our classes and choose the class that's right for
-              you.
+              {t("Learn more about our classes and choose the class that's right for you.")}
             </p>
           </div>
 
@@ -212,36 +212,36 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                   ? artClass.schedules
                       .map(
                         (schedule) =>
-                          `${schedule.dayOfWeek} (${schedule.startTime.slice(0, 5)}–${schedule.endTime.slice(0, 5)})`,
+                          `${t(schedule.dayOfWeek)} (${schedule.startTime.slice(0, 5)}–${schedule.endTime.slice(0, 5)})`,
                       )
                       .join(", ")
-                  : "Schedule not available";
+                  : t("Schedule not available");
 
               const firstSchedule = artClass.schedules?.[0];
 
               return (
                 <div className="class-detail" key={artClass.id}>
                   <div className="class-detail-top">
-                    <h3>{artClass.name}</h3>
-                    <span>{classGroupLabel(artClass)}</span>
+                    <h3>{localize(artClass.name)}</h3>
+                    <span>{t(classGroupLabel(artClass))}</span>
                   </div>
 
                   <p className="class-detail-schedule">{scheduleText}</p>
 
                   <p className="class-detail-description">
-                    {artClass.description || "More information coming soon."}
+                    {localize(artClass.description ?? "") || t("More information coming soon.")}
                   </p>
 
                   <div className="class-detail-bottom">
                     <p>
-                      Teacher:{" "}
-                      <strong>{artClass.teacher || "To be announced"}</strong>
+                      {t("Teacher:")}{" "}
+                      <strong>{artClass.teacher || t("To be announced")}</strong>
                     </p>
 
                     {firstSchedule && (
                       <ClassSignup
                         classId={artClass.id}
-                        name={artClass.name}
+                        name={localize(artClass.name)}
                         day={firstSchedule.dayOfWeek}
                         time={`${firstSchedule.startTime.slice(0, 5)}–${firstSchedule.endTime.slice(0, 5)}`}
                         gradeGroup={classGroupLabel(artClass)}

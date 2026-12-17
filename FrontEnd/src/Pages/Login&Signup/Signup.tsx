@@ -1,9 +1,11 @@
+import { useTranslation } from "../../language";
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../Auth/AuthPage.css";
 
 export default function Signup() {
+  const t = useTranslation();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -55,20 +57,20 @@ export default function Signup() {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">ARTSCHOOL</div>
+        <div className="auth-logo">{t("ARTSCHOOL")}</div>
 
-        <h1>Create Account</h1>
+        <h1>{t("Create Account")}</h1>
         <p className="auth-subtitle">
-          Join our creative community.
+          {t("Join our creative community.")}
         </p>
 
         <form onSubmit={handleSubmit}>
           <div className="auth-name-row">
             <div>
-              <label htmlFor="firstName">First Name</label>
+              <label htmlFor="firstName">{t("First Name")}</label>
               <input
                 id="firstName"
-                placeholder="First name"
+                placeholder={t("First name")}
                 value={form.firstName}
                 onChange={(e) =>
                   updateField("firstName", e.target.value)
@@ -78,10 +80,10 @@ export default function Signup() {
             </div>
 
             <div>
-              <label htmlFor="lastName">Last Name</label>
+              <label htmlFor="lastName">{t("Last Name")}</label>
               <input
                 id="lastName"
-                placeholder="Last name"
+                placeholder={t("Last name")}
                 value={form.lastName}
                 onChange={(e) =>
                   updateField("lastName", e.target.value)
@@ -91,10 +93,10 @@ export default function Signup() {
             </div>
           </div>
 
-          <label htmlFor="username">Username</label>
+          <label htmlFor="username">{t("Username")}</label>
           <input
             id="username"
-            placeholder="Choose a username"
+            placeholder={t("Choose a username")}
             value={form.username}
             onChange={(e) =>
               updateField("username", e.target.value)
@@ -102,11 +104,11 @@ export default function Signup() {
             required
           />
 
-          <label htmlFor="signupEmail">Email</label>
+          <label htmlFor="signupEmail">{t("Email")}</label>
           <input
             id="signupEmail"
             type="email"
-            placeholder="Enter your email"
+            placeholder={t("Enter your email")}
             value={form.email}
             onChange={(e) =>
               updateField("email", e.target.value)
@@ -114,12 +116,12 @@ export default function Signup() {
             required
           />
 
-          <label htmlFor="signupPassword">Password</label>
+          <label htmlFor="signupPassword">{t("Password")}</label>
           <input
             id="signupPassword"
             type="password"
             minLength={8}
-            placeholder="At least 8 characters"
+            placeholder={t("At least 8 characters")}
             value={form.password}
             onChange={(e) =>
               updateField("password", e.target.value)
@@ -127,16 +129,16 @@ export default function Signup() {
             required
           />
 
-          {error && <p className="auth-error">{error}</p>}
+          {error && <p className="auth-error">{t(error)}</p>}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Creating account..." : "Sign Up"}
+            {loading ? t("Creating account...") : t("Sign Up")}
           </button>
         </form>
 
         <p className="auth-footer">
-          Already have an account?{" "}
-          <Link to="/login">Log In</Link>
+          {t("Already have an account?")}{" "}
+          <Link to="/login">{t("Log In")}</Link>
         </p>
       </div>
     </main>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../language";
 
 import { forwardRef, useEffect } from "react";
 import type { HTMLAttributes } from "react";
@@ -25,24 +26,27 @@ type BookPageProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 const BookPage = forwardRef<HTMLDivElement, BookPageProps>(
-  ({ pageNumber, image, ...props }, ref) => (
+  ({ pageNumber, image, ...props }, ref) => {
+    const t = useTranslation();
+    return (
     <div {...props} ref={ref} className="flipbook-page">
       {image ? (
         <img
           src={image}
-          alt={`Exhibition catalog page ${pageNumber}`}
+          alt={`${t("Exhibition catalog page")} ${pageNumber}`}
           className="flipbook-image"
           draggable={false}
         />
       ) : (
         <div className="flipbook-page-placeholder">
-          Loading page {pageNumber}...
+          {t("Loading page")} {pageNumber}...
         </div>
       )}
 
       <span className="flipbook-page-number">{pageNumber}</span>
     </div>
-  )
+    );
+  }
 );
 
 BookPage.displayName = "BookPage";
@@ -53,6 +57,7 @@ export default function ExhibitionFlipBook({
     pageRequestId,
 
 }: Props) {
+  const t = useTranslation();
   const {
   bookRef,
   pageCount,
@@ -79,11 +84,11 @@ useEffect(() => {
 ]);
 
   if (error) {
-    return <p role="alert">{error}</p>;
+    return <p role="alert">{t(error)}</p>;
   }
 
   if (!pageCount) {
-    return <p className="flipbook-status">Loading exhibition book...</p>;
+    return <p className="flipbook-status">{t("Loading exhibition book...")}</p>;
   }
   return (
     <div className="exhibition-flipbook">
@@ -131,11 +136,11 @@ useEffect(() => {
           onClick={previousPage}
           disabled={currentPage === 0}
         >
-          ‹ Previous
+          {t("‹ Previous")}
         </button>
 
         <span>
-          Page {currentPage + 1} of {pageCount}
+          {t("Page")} {currentPage + 1} {t("of")} {pageCount}
         </span>
 
         <button
@@ -143,14 +148,14 @@ useEffect(() => {
           onClick={nextPage}
           disabled={currentPage >= pageCount - 1}
         >
-          Next ›
+          {t("Next ›")}
         </button>
       </div>
 
       <div className="flipbook-footer">
-        <p>Click or drag a page corner to turn the page.</p>
+        <p>{t("Click or drag a page corner to turn the page.")}</p>
         <a href={pdfUrl} target="_blank" rel="noreferrer">
-          Open original PDF ↗
+          {t("Open original PDF ↗")}
         </a>
       </div>
     </div>

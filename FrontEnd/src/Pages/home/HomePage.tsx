@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../language";
 import HomeHostPage from "./HomeHostPage";
 import Navbar from "../components/Navbar/Navbar";
 import HomeSlider from "../components/HomeSlider/HomeSlider";
@@ -12,6 +13,8 @@ type HomePageProps = {
   hostLayout?: boolean;
 };
 function Home({ editMode = false, hostLayout = false }: HomePageProps) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   const {
     imageOpen,
     openImage,
@@ -31,7 +34,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
   if (loading && !editMode) return <>{!hostLayout && <Navbar />}<main className="homepage" aria-busy="true" /></>;
   if (editMode) {
     if (loading) return <main className="homepage" aria-busy="true" />;
-    if (errors.includes("home")) return <p role="alert">Could not load homepage settings. Refresh to retry.</p>;
+    if (errors.includes("home")) return <p role="alert">{t("Could not load homepage settings. Refresh to retry.")}</p>;
     return <HomeHostPage settings={settings} onSave={setSettings} catalog={catalog} errors={errors} />;
   }
 
@@ -39,33 +42,33 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     <div className="homepage">
       {!hostLayout && <Navbar />}
       <main className="home">
-        {show("banner") && settings.announcement && <p className="home-announcement">{settings.announcement}</p>}
+        {show("banner") && settings.announcement && <p className="home-announcement">{localize(settings.announcement)}</p>}
         {show("slider") && settings.slides.length > 0 && <HomeSlider slides={settings.slides} />}
 
         {(show("classes") || show("painting")) && <section className="classes-box">
           {show("classes") && <div className="classes-preview">
-            <h2>{settings.heading}</h2>
+            <h2>{localize(settings.heading)}</h2>
 
             <p className="classes-description">
-              {settings.description}
+              {localize(settings.description)}
             </p>
 
             <div className="classes-buttons">
               <Link to="/classes" className="classes-btn">
-                {settings.explore}
+                {localize(settings.explore)}
               </Link>
 
               <Link to="/signup" className="classes-btn secondary">
-                {settings.signup}
+                {localize(settings.signup)}
               </Link>
             </div>
           </div>}
 
           {show("painting") && <div className="classes-image">
-            <img src={featuredImage} alt={featuredArtwork?.artName || "Art classes"} onClick={openImage} />
+            <img src={featuredImage} alt={localize(featuredArtwork?.artName ?? "") || t("Art classes")} onClick={openImage} />
             {featuredArtwork && (
               <p className="Artist_of_the_month">
-                {featuredArtwork.artName} - {featuredArtwork.artistName}
+                {localize(featuredArtwork.artName)} - {featuredArtwork.artistName}
               </p>
             )}
           </div>}
@@ -76,14 +79,14 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
                 type="button"
                 className="image-modal-close"
                 onClick={closeImage}
-                aria-label="Close image"
+                aria-label={t("Close image")}
               >
                 x
               </button>
 
               <img
                 src={featuredImage}
-                alt={featuredArtwork?.artName || "Art classes"}
+                alt={localize(featuredArtwork?.artName ?? "") || t("Art classes")}
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
@@ -93,7 +96,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
         {show("artists") && <ArtistsLine artists={artists} />}
 
         {show("news") && <section className="home-news-section">
-          <h2 className="home-news-title">{latestNews && settings.news === latestNews.id ? "Featured News" : "Latest News"}</h2>
+          <h2 className="home-news-title">{latestNews && settings.news === latestNews.id ? t("Featured News") : t("Latest News")}</h2>
 
           {latestNews ? (
             <div className="home-news-card">
@@ -101,81 +104,81 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
                 <img
                   className="home-news-image"
                   src={latestNews.images[0].imageUrl}
-                  alt={latestNews.title}
+                  alt={localize(latestNews.title)}
                 />
               )}
 
               <div className="home-news-content">
-                <h3>{latestNews.title}</h3>
+                <h3>{localize(latestNews.title)}</h3>
 
-                <p>{latestNews.details}</p>
+                <p>{localize(latestNews.details)}</p>
 
                 <Link to="/news" className="home-news-button">
-                  View All News
+                  {t("View All News")}
                 </Link>
               </div>
             </div>
           ) : (
-            <p>{loading ? "Loading news..." : "No news available yet."}</p>
+            <p>{loading ? t("Loading news...") : t("No news available yet.")}</p>
           )}
         </section>}
 
         {/* LATEST EVENT */}
         {show("event") && <section className="events-section">
-          <h2 className="events-title">Events for everyone</h2>
+          <h2 className="events-title">{t("Events for everyone")}</h2>
 
           <div className="events-info">
             {latestEvent ? (
               <>
-                <h3>{latestEvent.title}</h3>
-                <p>{latestEvent.details}</p>
+                <h3>{localize(latestEvent.title)}</h3>
+                <p>{localize(latestEvent.details)}</p>
               </>
             ) : (
               <p>
                 {loading
-                  ? "Loading events..."
-                  : "No upcoming events to display."}
+                  ? t("Loading events...")
+                  : t("No upcoming events to display.")}
               </p>
             )}
 
             <Link to="/events" className="events-calendar-btn">
-              View the Calendar
+              {t("View the Calendar")}
             </Link>
           </div>
         </section>}
 
         {/* SHOP PRODUCTS */}
         {show("shop") && <section className="store-preview">
-          <h2>Visit Our Art Store</h2>
+          <h2>{t("Visit Our Art Store")}</h2>
 
           {loading ? (
-            <p>Loading shop products...</p>
+            <p>{t("Loading shop products...")}</p>
           ) : shopFailed ? (
-            <p>Unable to load shop products.</p>
+            <p>{t("Unable to load shop products.")}</p>
           ) : shopProducts.length > 0 ? (
             <div className="store-preview-grid">
               {shopProducts.map((product) => (
                 <div className="store-preview-box" key={product.id}>
                   {product.imageUrl && (
-                    <img src={product.imageUrl} alt={product.name} />
+                    <img src={product.imageUrl} alt={localize(product.name)} />
                   )}
 
                   <div className="store-product-info">
-                    <h3>{product.name}</h3>
-                    <p>?{product.price}</p>
+                    <h3>{localize(product.name)}</h3>
+                    <p>{t("?")}{product.price}</p>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
             <div className="store-coming-soon">
-              <h3>Coming Soon</h3>
-              <p>Our art store is getting ready. Stay tuned!</p>
+              <h3>{t("Coming Soon")}</h3>
+              <p>{t("Our art store is getting ready. Stay tuned!")}</p>
             </div>
           )}
 
           <Link to="/shop" className="store-preview-button">
-            Visit Store
+            {t("Visit Store")}
           </Link>
         </section>}
       </main>

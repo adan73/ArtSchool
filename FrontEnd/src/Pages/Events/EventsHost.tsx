@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import {
   useEffect,
   useRef,
@@ -18,6 +19,7 @@ type SelectedPhoto = {
 };
 
 export default function EventsHost() {
+  const t = useTranslation();
   const [events, setEvents] = useState<EventsPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -302,10 +304,9 @@ export default function EventsHost() {
     <div className="news-host">
       <header className="news-host-header">
         <div>
-          <h1>Manage Events</h1>
+          <h1>{t("Manage Events")}</h1>
           <p>
-            Create, edit, and publish your art school
-            events and parties.
+            {t("Create, edit, and publish your art school events and parties.")}
           </p>
         </div>
 
@@ -315,19 +316,19 @@ export default function EventsHost() {
           disabled={busy}
           onClick={openAdd}
         >
-          + Add Event
+          {t("+ Add Event")}
         </button>
       </header>
 
       {message && (
         <p role="status" className="news-host-success">
-          {message}
+          {t(message)}
         </p>
       )}
 
       {error && (
         <p role="alert" className="news-host-error">
-          {error}
+          {t(error)}
         </p>
       )}
 
@@ -339,13 +340,12 @@ export default function EventsHost() {
           <div className="news-host-form-heading">
             <h2>
               {editingId === null
-                ? "Add Event"
-                : "Edit Event"}
+                ? t("Add Event")
+                : t("Edit Event")}
             </h2>
 
             <p>
-              Share an event, exhibition, party,
-              or special studio moment.
+              {t("Share an event, exhibition, party, or special studio moment.")}
             </p>
           </div>
 
@@ -354,12 +354,12 @@ export default function EventsHost() {
             className="news-host-form"
           >
             <label>
-              Event Title
+              {t("Event Title")}
               <input
                 type="text"
                 required
                 maxLength={255}
-                placeholder="Enter event title..."
+                placeholder={t("Enter event title...")}
                 value={title}
                 onChange={(e) =>
                   setTitle(e.target.value)
@@ -368,11 +368,11 @@ export default function EventsHost() {
             </label>
 
             <label>
-              Event Details
+              {t("Event Details")}
               <textarea
                 required
                 rows={12}
-                placeholder="Describe your event..."
+                placeholder={t("Describe your event...")}
                 value={details}
                 onChange={(e) =>
                   setDetails(e.target.value)
@@ -381,7 +381,7 @@ export default function EventsHost() {
             </label>
 
             <label>
-              Event Date
+              {t("Event Date")}
               <input
                 type="date"
                 required
@@ -394,7 +394,7 @@ export default function EventsHost() {
             </label>
 
             <label>
-              Start Time
+              {t("Start Time")}
               <input
                 type="time"
                 required
@@ -407,7 +407,7 @@ export default function EventsHost() {
             </label>
 
             <label>
-              End Time
+              {t("End Time")}
               <input
                 type="time"
                 required
@@ -420,11 +420,10 @@ export default function EventsHost() {
             </label>
 
             <div className="news-host-photos-section">
-              <h3>Event Photos</h3>
+              <h3>{t("Event Photos")}</h3>
 
               <p>
-                Add multiple photos. You can remove
-                photos before saving.
+                {t("Add multiple photos. You can remove photos before saving.")}
               </p>
 
               <label className="news-host-upload">
@@ -432,11 +431,10 @@ export default function EventsHost() {
                   +
                 </span>
 
-                <strong>Choose Photos</strong>
+                <strong>{t("Choose Photos")}</strong>
 
                 <span>
-                  JPG, PNG, WebP or GIF — maximum
-                  10 MB each
+                  {t("JPG, PNG, WebP or GIF — maximum 10 MB each")}
                 </span>
 
                 <input
@@ -467,7 +465,7 @@ export default function EventsHost() {
                       <button
                         type="button"
                         disabled={busy}
-                        aria-label="Remove existing photo"
+                        aria-label={t("Remove existing photo")}
                         onClick={() =>
                           removeExistingImage(index)
                         }
@@ -490,7 +488,7 @@ export default function EventsHost() {
                       <button
                         type="button"
                         disabled={busy}
-                        aria-label="Remove new photo"
+                        aria-label={t("Remove new photo")}
                         onClick={() =>
                           removePhoto(index)
                         }
@@ -509,10 +507,10 @@ export default function EventsHost() {
                 disabled={busy}
               >
                 {busy
-                  ? "Saving..."
+                  ? t("Saving...")
                   : editingId === null
-                    ? "Publish Event"
-                    : "Save Changes"}
+                    ? t("Publish Event")
+                    : t("Save Changes")}
               </button>
 
               <button
@@ -520,7 +518,7 @@ export default function EventsHost() {
                 disabled={busy}
                 onClick={cancelForm}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
@@ -528,12 +526,12 @@ export default function EventsHost() {
       )}
 
       <section className="news-host-list">
-        <h2>Published Events</h2>
+        <h2>{t("Published Events")}</h2>
 
-        {loading && <p>Loading events...</p>}
+        {loading && <p>{t("Loading events...")}</p>}
 
         {!loading && events.length === 0 && (
-          <p>No events published yet.</p>
+          <p>{t("No events published yet.")}</p>
         )}
 
         {events.map((event) => (
@@ -545,18 +543,18 @@ export default function EventsHost() {
               <h3>{event.title}</h3>
 
               <p className="news-host-date">
-                Event: {event.eventDate || "No date"}
+                {t("Event:")} {event.eventDate || t("No date")}
                 {event.startTime && event.endTime
                   ? ` • ${event.startTime.slice(0, 5)}–${event.endTime.slice(0, 5)}`
                   : ""}
               </p>
 
               <p className="news-host-date">
-                Published:{" "}
+                {t("Published:")}{" "}
                 {event.createdAt
                   ? new Date(
                       event.createdAt
-                    ).toLocaleDateString()
+                    ).toLocaleDateString(t("en-GB"))
                   : ""}
               </p>
 
@@ -565,7 +563,7 @@ export default function EventsHost() {
               </p>
 
               <span>
-                {event.images?.length ?? 0} photos
+                {event.images?.length ?? 0} {t("photos")}
               </span>
             </div>
 
@@ -575,7 +573,7 @@ export default function EventsHost() {
                 disabled={busy}
                 onClick={() => openEdit(event)}
               >
-                Edit
+                {t("Edit")}
               </button>
 
               <button
@@ -585,7 +583,7 @@ export default function EventsHost() {
                   setDeleteTarget(event)
                 }
               >
-                Delete
+                {t("Delete")}
               </button>
             </div>
           </article>
@@ -611,15 +609,15 @@ export default function EventsHost() {
             aria-labelledby="event-delete-title"
           >
             <h2 id="event-delete-title">
-              Delete Event?
+              {t("Delete Event?")}
             </h2>
 
             <p>
-              Are you sure you want to delete{" "}
-              <strong>{deleteTarget.title}</strong>?
+              {t("Are you sure you want to delete")}{" "}
+              <strong>{deleteTarget.title}</strong>{t("?")}
             </p>
 
-            <p>This action cannot be undone.</p>
+            <p>{t("This action cannot be undone.")}</p>
 
             <div className="news-host-modal-actions">
               <button
@@ -629,7 +627,7 @@ export default function EventsHost() {
                   setDeleteTarget(null)
                 }
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -640,8 +638,8 @@ export default function EventsHost() {
                 }
               >
                 {busy
-                  ? "Deleting..."
-                  : "Yes, Delete"}
+                  ? t("Deleting...")
+                  : t("Yes, Delete")}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../language";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import "./ClassSignup.css";
@@ -27,6 +28,7 @@ export default function ClassSignup({
   capacity,
   registeredCount,
 }: ClassSignupProps) {
+  const t = useTranslation();
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [registeredAs, setRegisteredAs] = useState<string | null>(null);
   const [contact, setContact] = useState({ phone: "", email: "" });
@@ -117,8 +119,8 @@ export default function ClassSignup({
       <div className="class-signup-area">
         <span className={`class-spots ${isFull ? "full" : ""}`}>
           {isFull
-            ? `${registeredCount}/${capacity} - Class full`
-            : `${registeredCount}/${capacity} spots filled  `}
+            ? `${registeredCount}/${capacity} - ${t("Class Full")}`
+            : `${registeredCount}/${capacity} ${t("spots filled")}`}
         </span>
 
         <button
@@ -127,7 +129,7 @@ export default function ClassSignup({
           onClick={openModal}
           disabled={isFull}
         >
-          {isFull ? "Class Full" : "Sign Up"}
+          {isFull ? t("Class Full") : t("Sign Up")}
 
           {!isFull && <span>&rarr;</span>}
         </button>
@@ -146,7 +148,7 @@ export default function ClassSignup({
               type="button"
               className="signup-close"
               onClick={closeModal}
-              aria-label="Close signup form"
+              aria-label={t("Close signup form")}
             >
               x
             </button>
@@ -154,16 +156,16 @@ export default function ClassSignup({
             {!submitted ? (
               <>
                 <div className="signup-header">
-                  <p className="signup-eyebrow">CLASS REGISTRATION</p>
+                  <p className="signup-eyebrow">{t("CLASS REGISTRATION")}</p>
 
                   <h2 id="signup-title">{name}</h2>
 
                   <div className="signup-tags">
-                    <span>{day}</span>
+                    <span>{t(day)}</span>
 
                     <span>{time}</span>
 
-                    <span>{gradeGroup}</span>
+                    <span>{t(gradeGroup)}</span>
                   </div>
 
                   {description && (
@@ -176,12 +178,12 @@ export default function ClassSignup({
                 <div className="signup-class-details">
                   <div className="signup-detail">
                     <strong>{totalClasses}</strong>
-                    <span>Classes</span>
+                    <span>{t("Classes")}</span>
                   </div>
 
                   <div className="signup-detail">
                     <strong>{time}</strong>
-                    <span>Class time</span>
+                    <span>{t("Class time")}</span>
                   </div>
                 </div>
 
@@ -189,30 +191,30 @@ export default function ClassSignup({
 
                 <form className="signup-form" onSubmit={handleSubmit}>
                   <label>
-                      <span>Student full name *</span>
+                      <span>{t("Student full name *")}</span>
 
                       <input
                         type="text"
                         name="fullName"
                         autoFocus
-                        placeholder="Student full name"
+                        placeholder={t("Student full name")}
                         required
                       />
                     </label>
 
                   <div className="signup-form-row">
                     <label>
-                      <span>Student age{!schoolClass && " *"}</span>
-                      <input type="number" name="age" min={4} max={100} required={!schoolClass} placeholder="Example: 13" />
+                      <span>{t("Student age")}{!schoolClass && " *"}</span>
+                      <input type="number" name="age" min={4} max={100} required={!schoolClass} placeholder={t("Example: 13")} />
                     </label>
                     <label>
-                      <span>School grade{schoolClass && " *"}</span>
-                      <input type="number" name="grade" min={1} max={12} required={schoolClass} placeholder="Example: 8" />
+                      <span>{t("School grade")}{schoolClass && " *"}</span>
+                      <input type="number" name="grade" min={1} max={12} required={schoolClass} placeholder={t("Example: 8")} />
                     </label>
                   </div>
 
                   <label>
-                    <span>Phone Number *</span>
+                    <span>{t("Phone Number *")}</span>
 
                     <input
                       type="tel"
@@ -224,7 +226,7 @@ export default function ClassSignup({
                   </label>
 
                   <label>
-                    <span>Email *</span>
+                    <span>{t("Email *")}</span>
 
                     <input
                       type="email"
@@ -236,22 +238,22 @@ export default function ClassSignup({
                   </label>
 
                   <label>
-                    <span>Anything we should know?</span>
+                    <span>{t("Anything we should know?")}</span>
 
                     <textarea
                       name="notes"
                       rows={3}
-                      placeholder="Previous experience, questions, special requests..."
+                      placeholder={t("Previous experience, questions, special requests...")}
                     />
                   </label>
 
-                  {submitError && <p role="alert" style={{color:"#b33b31"}}>{submitError}</p>}
+                  {submitError && <p role="alert" style={{color:"#b33b31"}}>{t(submitError)}</p>}
                   <button type="submit" className="signup-submit" disabled={submitting}>
-                    Sign Up
+                    {t("Sign Up")}
                   </button>
 
                   <p className="signup-note">
-                    We'll contact you to confirm your place and payment.
+                    {t("We'll contact you to confirm your place and payment.")}
                   </p>
                 </form>
               </>
@@ -262,15 +264,15 @@ export default function ClassSignup({
                     <path d="m5 12 4 4L19 6" />
                   </svg>
                 </div>
-                <h2 id="signup-title">Request received</h2>
-                <p>We received the request for <strong>{studentName}</strong> to join <strong>{name}</strong>. We'll contact you to confirm their place.</p>
-                {registeredAs && <small>Submitted as @{registeredAs}</small>}
+                <h2 id="signup-title">{t("Request received")}</h2>
+                <p>{t("We received the request for")} <strong>{studentName}</strong> {t("to join")} <strong>{name}</strong>{t(". We'll contact you to confirm their place.")}</p>
+                {registeredAs && <small>{t("Submitted as @")}{registeredAs}</small>}
                 <button type="button" className="signup-another" onClick={() => setSubmitted(false)}>
-                  + Register another student
+                  {t("+ Register another student")}
                 </button>
                 <div className="signup-confirm-actions">
-                  {registeredAs && <Link to="/profile" state={{ openClasses: true }}>View my classes</Link>}
-                  <button type="button" autoFocus onClick={closeModal}>Done</button>
+                  {registeredAs && <Link to="/profile" state={{ openClasses: true }}>{t("View my classes")}</Link>}
+                  <button type="button" autoFocus onClick={closeModal}>{t("Done")}</button>
                 </div>
               </div>
             )}

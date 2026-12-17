@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../../language";
 
 import "./ArtistsLine.css";
 import type { Artist } from "../../home/HomeLogic";
@@ -7,12 +8,14 @@ interface ArtistsLineProps {
 }
 
 function ArtistsLine({ artists }: ArtistsLineProps) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   return (
     <section className="artists-section">
-      <h2>Artists</h2>
+      <h2>{t("Artists")}</h2>
 
       {artists.length === 0 ? (
-        <p>No artists available yet.</p>
+        <p>{t("No artists available yet.")}</p>
       ) : (
         <div className="artists-line">
           {artists.map((artist) => {
@@ -55,7 +58,7 @@ function ArtistsLine({ artists }: ArtistsLineProps) {
                       alt={`Artwork by ${artist.fullName}`}
                     />
 
-                    <p>{latestArtwork.artName}</p>
+                    <p>{localize(latestArtwork.artName)}</p>
                   </div>
                 )}
               </div>

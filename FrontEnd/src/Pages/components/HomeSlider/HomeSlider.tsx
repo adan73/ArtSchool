@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../../language";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./HomeSlider.css";
@@ -5,6 +6,8 @@ import "./HomeSlider.css";
 import { slideImage, type Slide } from "../../home/HomeSettings";
 
 function HomeSlider({ slides }: { slides: Slide[] }) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
@@ -33,18 +36,18 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
             <img
               className="slider-image"
               src={slideImage(slide.image)}
-              alt={slide.title}
+              alt={localize(slide.title)}
             />
 
             <div className="slider-overlay"></div>
 
             <div className="slider-content">
-              <h1>{slide.title}</h1>
+              <h1>{localize(slide.title)}</h1>
 
-              <p>{slide.description}</p>
+              <p>{localize(slide.description)}</p>
 
               <Link className="slider-button" to={slide.link}>
-                {slide.buttonText}
+                {localize(slide.buttonText)}
               </Link>
             </div>
 
@@ -60,7 +63,7 @@ function HomeSlider({ slides }: { slides: Slide[] }) {
               index === currentSlide ? "active" : ""
             }`}
             onClick={() => setCurrentSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={`${t("Go to slide")} ${index + 1}`}
           />
         ))}
       </div>

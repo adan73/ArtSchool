@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import { useEffect, useMemo, useState } from "react";
 import "./Classes.css";
 
@@ -24,6 +25,7 @@ interface ClassRequestsProps {
 }
 
 export default function ClassRequests({ onBack }: ClassRequestsProps) {
+  const t = useTranslation();
   const [requests, setRequests] = useState<ClassRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -170,7 +172,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
 
     return Number.isNaN(date.getTime())
       ? value
-      : date.toLocaleDateString("en-GB", {
+      : date.toLocaleDateString(t("en-GB"), {
           day: "numeric",
           month: "short",
           year: "numeric",
@@ -181,53 +183,52 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
     <div className="class-requests-page">
       <button type="button" className="class-requests-back" onClick={onBack}>
         <span aria-hidden="true">←</span>
-        Back to Classes
+        {t("Back to Classes")}
       </button>
 
       <header className="class-requests-page-header">
         <div>
-          <span className="class-requests-eyebrow">CLASS MANAGEMENT</span>
+          <span className="class-requests-eyebrow">{t("CLASS MANAGEMENT")}</span>
 
-          <h1>Registration Requests</h1>
+          <h1>{t("Registration Requests")}</h1>
 
           <p>
-            Review new applications, contact students, and manage class
-            registration requests.
+            {t("Review new applications, contact students, and manage class registration requests.")}
           </p>
         </div>
       </header>
 
       <section className="class-requests-stats">
         <div className="class-requests-stat">
-          <span>Total Requests</span>
+          <span>{t("Total Requests")}</span>
           <strong>{loading ? "—" : requests.length}</strong>
-          <small>All applications</small>
+          <small>{t("All applications")}</small>
         </div>
 
         <div className="class-requests-stat">
-          <span>Pending</span>
+          <span>{t("Pending")}</span>
           <strong>{loading ? "—" : pendingCount}</strong>
-          <small>Waiting for a decision</small>
+          <small>{t("Waiting for a decision")}</small>
         </div>
 
         <div className="class-requests-stat">
-          <span>Accepted</span>
+          <span>{t("Accepted")}</span>
           <strong>{loading ? "—" : acceptedCount}</strong>
-          <small>Students enrolled</small>
+          <small>{t("Students enrolled")}</small>
         </div>
 
         <div className="class-requests-stat">
-          <span>Declined</span>
+          <span>{t("Declined")}</span>
           <strong>{loading ? "—" : declinedCount}</strong>
-          <small>Applications declined</small>
+          <small>{t("Applications declined")}</small>
         </div>
       </section>
 
       <section className="class-requests-content">
         <div className="class-requests-toolbar">
           <div>
-            <h2>All Applications</h2>
-            <p>{filteredRequests.length} requests shown</p>
+            <h2>{t("All Applications")}</h2>
+            <p>{filteredRequests.length} {t("requests shown")}</p>
           </div>
 
           <div className="class-requests-tools">
@@ -235,39 +236,39 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search name, class, email..."
-              aria-label="Search requests"
+              placeholder={t("Search name, class, email...")}
+              aria-label={t("Search requests")}
             />
 
             <select
               value={filter}
               onChange={(event) => setFilter(event.target.value as Filter)}
-              aria-label="Filter requests"
+              aria-label={t("Filter requests")}
             >
-              <option value="ALL">All Requests</option>
-              <option value="PENDING">Pending</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="DECLINED">Declined</option>
+              <option value="ALL">{t("All Requests")}</option>
+              <option value="PENDING">{t("Pending")}</option>
+              <option value="ACCEPTED">{t("Accepted")}</option>
+              <option value="DECLINED">{t("Declined")}</option>
             </select>
           </div>
         </div>
 
         {error && (
           <p className="class-requests-error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
 
         {loading ? (
-          <div className="class-requests-empty">Loading requests...</div>
+          <div className="class-requests-empty">{t("Loading requests...")}</div>
         ) : filteredRequests.length === 0 ? (
           <div className="class-requests-empty">
             <div className="class-requests-empty-icon">✉</div>
-            <h3>No requests found</h3>
+            <h3>{t("No requests found")}</h3>
             <p>
               {requests.length === 0
-                ? "Registration requests will appear here when students apply."
-                : "Try changing your search or filter."}
+                ? t("Registration requests will appear here when students apply.")
+                : t("Try changing your search or filter.")}
             </p>
           </div>
         ) : (
@@ -275,12 +276,12 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
             <table className="class-requests-table">
               <thead>
                 <tr>
-                  <th>Applicant</th>
-                  <th>Class</th>
-                  <th>Phone</th>
-                  <th>Submitted</th>
-                  <th>Status</th>
-                  <th>Action</th>
+                  <th>{t("Applicant")}</th>
+                  <th>{t("Class")}</th>
+                  <th>{t("Phone")}</th>
+                  <th>{t("Submitted")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Action")}</th>
                 </tr>
               </thead>
 
@@ -317,10 +318,10 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                       >
                         <span className="class-requests-status-dot" />
                         {request.status === "ACCEPTED"
-                          ? "Accepted"
+                          ? t("Accepted")
                           : request.status === "DECLINED"
-                            ? "Declined"
-                            : "Pending"}
+                            ? t("Declined")
+                            : t("Pending")}
                       </span>
                     </td>
 
@@ -330,7 +331,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                         className="class-requests-view-btn"
                         onClick={() => setSelected(request)}
                       >
-                        View Details →
+                        {t("View Details →")}
                       </button>
                     </td>
                   </tr>
@@ -359,7 +360,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
             <div className="class-requests-modal-header">
               <div>
                 <span className="class-requests-eyebrow">
-                  APPLICATION DETAILS
+                  {t("APPLICATION DETAILS")}
                 </span>
                 <h2 id="class-request-details-title">{selected.fullName}</h2>
                 <p>{selected.className}</p>
@@ -369,7 +370,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                 type="button"
                 className="class-requests-close"
                 onClick={() => setSelected(null)}
-                aria-label="Close details"
+                aria-label={t("Close details")}
               >
                 ×
               </button>
@@ -377,49 +378,49 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
 
             <div className="class-requests-detail-grid">
               <div>
-                <span>Full Name</span>
+                <span>{t("Full Name")}</span>
                 <strong>{selected.fullName}</strong>{selected.username && <span> (@{selected.username})</span>}
               </div>
 
               <div>
-                <span>School grade</span>
-                <strong>{selected.grade ? "Grade " + selected.grade : "Not provided"}</strong>
+                <span>{t("School grade")}</span>
+                <strong>{selected.grade ? t("Grade ") + selected.grade : t("Not provided")}</strong>
               </div>
               <div>
-                <span>Student age</span>
-                <strong>{selected.age ?? "Not provided"}</strong>
+                <span>{t("Student age")}</span>
+                <strong>{selected.age ?? t("Not provided")}</strong>
               </div>
 
               <div>
-                <span>Phone Number</span>
+                <span>{t("Phone Number")}</span>
                 <strong>{selected.phone}</strong>
               </div>
 
               <div>
-                <span>Email Address</span>
+                <span>{t("Email Address")}</span>
                 <strong>{selected.email}</strong>
               </div>
 
               <div>
-                <span>Submitted</span>
+                <span>{t("Submitted")}</span>
                 <strong>{formatDate(selected.createdAt)}</strong>
               </div>
 
               <div>
-                <span>Status</span>
+                <span>{t("Status")}</span>
                 <strong>
                   {selected.status === "ACCEPTED"
-                    ? "Accepted"
+                    ? t("Accepted")
                     : selected.status === "DECLINED"
-                      ? "Declined"
-                      : "Pending"}
+                      ? t("Declined")
+                      : t("Pending")}
                 </strong>
               </div>
             </div>
 
             <div className="class-requests-detail-notes">
-              <span>Additional Notes</span>
-              <p>{selected.notes?.trim() || "No additional notes provided."}</p>
+              <span>{t("Additional Notes")}</span>
+              <p>{selected.notes?.trim() || t("No additional notes provided.")}</p>
             </div>
 
             {selected.status === "PENDING" && (
@@ -430,7 +431,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                   disabled={busyId !== null}
                   onClick={() => decideRequest(selected, "ACCEPTED")}
                 >
-                  {busyId === selected.id ? "Saving..." : "✓ Accept Student"}
+                  {busyId === selected.id ? t("Saving...") : t("✓ Accept Student")}
                 </button>
 
                 <button
@@ -442,21 +443,20 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                     setShowDeclineModal(true);
                   }}
                 >
-                  ✕ Decline Request
+                  {t("✕ Decline Request")}
                 </button>
               </div>
             )}
 
             {selected.status === "ACCEPTED" && (
               <p className="class-request-decision-message accepted">
-                ✓ This student has been accepted and added to the class
-                enrollment count.
+                {t("✓ This student has been accepted and added to the class enrollment count.")}
               </p>
             )}
 
             {selected.status === "DECLINED" && (
               <div className="class-request-declined-info">
-                <strong>Declined Request</strong>
+                <strong>{t("Declined Request")}</strong>
                 <p>{selected.declineReason}</p>
               </div>
             )}
@@ -466,7 +466,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               className="class-requests-email"
               onClick={() => setSelected(null)}
             >
-              Close
+              {t("Close")}
             </button>
           </div>
         </div>
@@ -482,10 +482,10 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
             aria-labelledby="decline-title"
           >
             <div className="class-request-decline-header">
-              <h2 id="decline-title">Decline Registration</h2>
+              <h2 id="decline-title">{t("Decline Registration")}</h2>
               <p>
-                Please provide a reason for declining{" "}
-                <strong>{selected.fullName}</strong>{selected.username && <span> (@{selected.username})</span>}'s application.
+                {t("Please provide a reason for declining")}{" "}
+                <strong>{selected.fullName}</strong>{selected.username && <span> (@{selected.username})</span>}{t("'s application.")}
               </p>
             </div>
 
@@ -496,7 +496,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                   setDeclineReason("The class is full.")
                 }
               >
-                Class is full
+                {t("Class is full")}
               </button>
 
               <button
@@ -507,7 +507,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                   )
                 }
               >
-                Level not suitable
+                {t("Level not suitable")}
               </button>
 
               <button
@@ -518,7 +518,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                   )
                 }
               >
-                No availability
+                {t("No availability")}
               </button>
             </div>
 
@@ -526,7 +526,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               className="class-request-reason-label"
               htmlFor="decline-reason"
             >
-              Reason for declining *
+              {t("Reason for declining *")}
             </label>
 
             <textarea
@@ -535,7 +535,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
               onChange={(event) =>
                 setDeclineReason(event.target.value)
               }
-              placeholder="Explain why this request is being declined..."
+              placeholder={t("Explain why this request is being declined...")}
               rows={4}
               maxLength={2000}
             />
@@ -547,7 +547,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                 disabled={busyId !== null}
                 onClick={() => setShowDeclineModal(false)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -563,8 +563,8 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                 }
               >
                 {busyId === selected.id
-                  ? "Saving..."
-                  : "Confirm Decline"}
+                  ? t("Saving...")
+                  : t("Confirm Decline")}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useTranslation, usePostTranslation } from "../../language";
 
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
@@ -27,6 +28,8 @@ export default function NewsPage({
 
 
 function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
+  const t = useTranslation();
+  const localize = usePostTranslation();
   const [news, setNews] = useState<NewsPost[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -78,10 +81,9 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
 
       <main className="news-main">
         <section className="news-header">
-          <h1>Art News</h1>
+          <h1>{t("Art News")}</h1>
           <p>
-            Latest news about the art world. Stay tuned for
-            the latest updates, events, and announcements.
+            {t("Latest news about the art world. Stay tuned for the latest updates, events, and announcements.")}
           </p>
         </section>
 
@@ -89,12 +91,12 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
         {news.length > 0 && (
           <nav
             className="news-navigation"
-            aria-label="News quick navigation"
+            aria-label={t("News quick navigation")}
           >
             <div className="news-navigation-header">
               <div>
-                <h2>Explore News</h2>
-                <p>Choose an article to jump to it.</p>
+                <h2>{t("Explore News")}</h2>
+                <p>{t("Choose an article to jump to it.")}</p>
               </div>
 
               <span className="news-navigation-page-count">
@@ -120,7 +122,7 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
                   </span>
 
                   <span className="news-navigation-title">
-                    {post.title}
+                    {localize(post.title)}
                   </span>
 
                   <span
@@ -141,7 +143,7 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
                   disabled={currentPage === 0}
                   className="news-navigation-control"
                 >
-                  ← Previous
+                  {t("← Previous")}
                 </button>
 
                 <div className="news-navigation-dots">
@@ -172,7 +174,7 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
                   disabled={currentPage === totalPages - 1}
                   className="news-navigation-control"
                 >
-                  Next →
+                  {t("Next →")}
                 </button>
               </div>
             )}
@@ -182,13 +184,13 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
         {/* News articles */}
         <section className="news-list">
           {loading ? (
-            <p className="news-empty">Loading news...</p>
+            <p className="news-empty">{t("Loading news...")}</p>
           ) : error ? (
             <p className="news-empty" role="alert">
-              {error}
+              {t(error)}
             </p>
           ) : news.length === 0 ? (
-            <p className="news-empty">No news yet.</p>
+            <p className="news-empty">{t("No news yet.")}</p>
           ) : (
             news.map((post) => (
               <div

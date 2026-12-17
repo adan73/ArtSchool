@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
@@ -36,6 +37,7 @@ function EventsVisitor({
 }: {
   hostLayout: boolean;
 }) {
+  const t = useTranslation();
   const [events, setEvents] = useState<EventsPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,27 +55,25 @@ function EventsVisitor({
 
       <main className="events-main">
         <section className="events-header">
-          <h1>Parties & Events</h1>
+          <h1>{t("Parties & Events")}</h1>
 
           <p>
-            See what's coming up — from creative parties
-            and exhibitions to special events and
-            unforgettable studio moments.
+            {t("See what's coming up — from creative parties and exhibitions to special events and unforgettable studio moments.")}
           </p>
         </section>
 
         <section className="events-list">
           {loading ? (
             <p className="events-empty">
-              Loading events...
+              {t("Loading events...")}
             </p>
           ) : error ? (
             <p className="events-empty" role="alert">
-              {error}
+              {t(error)}
             </p>
           ) : events.length === 0 ? (
             <p className="events-empty">
-              No events yet.
+              {t("No events yet.")}
             </p>
           ) : (
             events.map((post) => (

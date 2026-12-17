@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import { useEffect, useState, type FormEvent } from "react";
 import { type ArtClass } from "./ClassesLogic";
 import "./ClassRoster.css";
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function ClassRoster({ current, classes, onBack, refresh }: Props) {
+  const t = useTranslation();
   const [students, setStudents] = useState<Student[]>();
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<{ student: Student; action: Action }>();
@@ -97,71 +99,71 @@ export default function ClassRoster({ current, classes, onBack, refresh }: Props
   const student = selection?.student;
   return (
     <section className="class-roster">
-      <button type="button" disabled={busy} onClick={onBack}>&larr; Back to classes</button>
+      <button type="button" disabled={busy} onClick={onBack}>{t("← Back to classes")}</button>
       <div className="roster-top">
-        <div><h2>{current.name}</h2><span>{current.enrolledStudents} of {current.maxStudents} seats filled</span></div>
+        <div><h2>{current.name}</h2><span>{current.enrolledStudents} {t("of")} {current.maxStudents} {t("seats filled")}</span></div>
         {!selection && <input type="search" value={query} onChange={e => setQuery(e.target.value)}
-          placeholder="Search students" aria-label="Search students" />}
+          placeholder={t("Search students")} aria-label={t("Search students")} />}
       </div>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error} <button disabled={busy} onClick={reload}>Reload roster</button></p>}
+      {notice && <p role="status">{t(notice)}</p>}
+      {error && <p role="alert">{t(error)} <button disabled={busy} onClick={reload}>{t("Reload roster")}</button></p>}
       {selection && student ? (
         <form key={student.key} onSubmit={submit}>
-          <h3>{selection.action === "Edit" ? "Edit student details" : selection.action + " " + student.fullName + "?"}</h3>
+          <h3>{selection.action === "Edit" ? t("Edit student details") : t(selection.action) + " " + student.fullName + t("?")}</h3>
           <fieldset disabled={busy}>
             {selection.action === "Edit" && <>
-              <p>These details apply to this registration only. The account holder's profile stays unchanged.</p>
+              <p>{t("These details apply to this registration only. The account holder's profile stays unchanged.")}</p>
               <div className="roster-fields">
-                <label>Student full name<input name="fullName" required maxLength={150} defaultValue={student.fullName} /></label>
-                <label>Student age<input name="age" type="number" min={4} max={100} defaultValue={student.age ?? ""} /></label>
-                <label>School grade<input name="grade" type="number" min={1} max={12} defaultValue={student.grade ?? ""} /></label>
-                <label>Phone<input name="phone" type="tel" required maxLength={40} defaultValue={student.phone} /></label>
-                <label>Contact email<input name="email" type="email" required maxLength={255} defaultValue={student.email} /></label>
+                <label>{t("Student full name")}<input name="fullName" required maxLength={150} defaultValue={student.fullName} /></label>
+                <label>{t("Student age")}<input name="age" type="number" min={4} max={100} defaultValue={student.age ?? ""} /></label>
+                <label>{t("School grade")}<input name="grade" type="number" min={1} max={12} defaultValue={student.grade ?? ""} /></label>
+                <label>{t("Phone")}<input name="phone" type="tel" required maxLength={40} defaultValue={student.phone} /></label>
+                <label>{t("Contact email")}<input name="email" type="email" required maxLength={255} defaultValue={student.email} /></label>
               </div>
-              <label>Notes<textarea name="notes" rows={3} defaultValue={student.notes ?? ""} /></label>
+              <label>{t("Notes")}<textarea name="notes" rows={3} defaultValue={student.notes ?? ""} /></label>
             </>}
             {selection.action === "Move" && <>
-              <p>Moving releases the seat in {current.name} and reserves one in the selected class.</p>
-              <label>Destination class
+              <p>{t("Moving releases the seat in")} {current.name} {t("and reserves one in the selected class.")}</p>
+              <label>{t("Destination class")}
                 <select required value={destination} onChange={e => setDestination(e.target.value)}>
-                  <option value="">Choose a class</option>
+                  <option value="">{t("Choose a class")}</option>
                   {targets.map(item => {
                     const free = item.maxStudents - item.enrolledStudents;
-                    const times = item.schedules?.map(s => s.dayOfWeek + " " + s.startTime.slice(0,5)).join(", ");
+                    const times = item.schedules?.map(s => t(s.dayOfWeek) + " " + s.startTime.slice(0,5)).join(", ");
                     return <option key={item.id} value={item.id} disabled={free <= 0}>
-                      {item.name} {times} {item.teacher} ({free > 0 ? free + " open" : "Full"})
+                      {item.name} {times} {item.teacher} ({free > 0 ? free + " open" : t("Full")})
                     </option>;
                   })}
                 </select>
               </label>
-              {!targets.some(t => t.enrolledStudents < t.maxStudents) && <p>No other classes have open seats.</p>}
+              {!targets.some(t => t.enrolledStudents < t.maxStudents) && <p>{t("No other classes have open seats.")}</p>}
             </>}
-            {selection.action === "Remove" && <p>This permanently removes the accepted registration from {current.name}
-              {" "}and frees one seat. The student's account stays active.</p>}
+            {selection.action === "Remove" && <p>{t("This permanently removes the accepted registration from")} {current.name}
+              {" "}{t("and frees one seat. The student's account stays active.")}</p>}
             <div className="roster-actions">
-              <button type="button" onClick={() => { setSelection(undefined); setError(""); }}>Cancel</button>
+              <button type="button" onClick={() => { setSelection(undefined); setError(""); }}>{t("Cancel")}</button>
               <button type="submit" className={selection.action === "Remove" ? "roster-danger" : "roster-primary"}
                 disabled={selection.action === "Move" && !destination}>
-                {busy ? "Saving..." : selection.action === "Edit" ? "Save changes" : selection.action + " student"}
+                {busy ? t("Saving...") : selection.action === "Edit" ? t("Save changes") : t(selection.action) + t(" student")}
               </button>
             </div>
           </fieldset>
         </form>
       ) : <>
-        {!students && !error && <p>Loading students...</p>}
-        {visible?.length === 0 && <p>{query ? "No matching students." : "No enrolled students found."}</p>}
+        {!students && !error && <p>{t("Loading students...")}</p>}
+        {visible?.length === 0 && <p>{query ? t("No matching students.") : t("No enrolled students found.")}</p>}
         {visible?.map(row => (
           <article key={row.key}>
             <div>
-              <strong>{row.fullName}</strong>{row.grade && <span> &middot; Grade {row.grade}</span>}{row.age && <span> &middot; Age {row.age}</span>}
-              <div>{row.username ? "@" + row.username : "Guest"} &middot; {row.email} {row.phone}</div>
-              {row.notes && <details><summary>Notes</summary>{row.notes}</details>}
+              <strong>{row.fullName}</strong>{row.grade && <span> {t("· Grade")} {row.grade}</span>}{row.age && <span> {t("· Age")} {row.age}</span>}
+              <div>{row.username ? "@" + row.username : t("Guest")} &middot; {row.email} {row.phone}</div>
+              {row.notes && <details><summary>{t("Notes")}</summary>{row.notes}</details>}
             </div>
             <div className="roster-actions">
               {(["Edit","Move","Remove"] as const).map(action =>
-                <button key={action} type="button" aria-label={action + " " + row.fullName}
+                <button key={action} type="button" aria-label={t(action) + " " + row.fullName}
                   onClick={() => {setSelection({student:row, action});setDestination("");setError("");setNotice("");}}>
-                  {action}
+                  {t(action)}
                 </button>)}
             </div>
           </article>

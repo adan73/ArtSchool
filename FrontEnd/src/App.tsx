@@ -1,3 +1,4 @@
+import { LanguageProvider } from "./language";
 import Footer from "./Pages/components/Footer/Footer";
 import ProfilePage from "./Pages/Auth/ProfilePage";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -14,6 +15,7 @@ import Signup from "./Pages/Login&Signup/Signup";
 import HostLayout from "./Pages/components/Host/HostLayout";
 function App() {
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -78,6 +80,7 @@ function App() {
       </Routes>
       <Footer />
     </BrowserRouter>
+    </LanguageProvider>
   );
 }
 

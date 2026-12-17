@@ -1,6 +1,8 @@
+import { useTranslation, LanguageButton } from "../../../language";
 import "./Footer.css";
 
 export default function Footer() {
+  const t = useTranslation();
   function backToTop() {
     window.scrollTo({
       top: 0,
@@ -12,12 +14,12 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-school">
-          <h2>48 Art Center</h2>
-          <p>Welcome to our studio. Explore student artwork, join a class, or get in touch to find a place to start.</p>
+          <h2>{t("48 Art Center")}</h2>
+          <p>{t("Welcome to our studio. Explore student artwork, join a class, or get in touch to find a place to start.")}</p>
         </div>
 
         <div className="footer-contact">
-          <h3>Get in touch</h3>
+          <h3>{t("Get in touch")}</h3>
           <address>
             <a href="mailto:artsstudio48@gmail.com">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -36,16 +38,16 @@ export default function Footer() {
         </div>
 
         <div className="footer-social">
-          <h3>Social media</h3>
+          <h3>{t("Social media")}</h3>
           <div>
-            <span role="img" aria-label="Instagram" title="Instagram">
+            <span role="img" aria-label={t("Instagram")} title={t("Instagram")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4.3" />
                 <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
               </svg>
             </span>
-            <span role="img" aria-label="Facebook" title="Facebook">
+            <span role="img" aria-label={t("Facebook")} title={t("Facebook")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" stroke="none" d="M14 22v-9h3.1l.6-3.6H14V7c0-1.1.5-1.8 1.9-1.8H18V2.1C17 2 16 1.9 15 1.9c-3.2 0-5 1.9-5 5.1v2.4H7V13h3v9z" />
               </svg>
@@ -54,9 +56,10 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <small>&copy; {new Date().getFullYear()} 48 Art Center. All rights reserved.</small>
+        <LanguageButton />
+        <small>&copy; {new Date().getFullYear()} {t("48 Art Center. All rights reserved.")}</small>
         <button type="button" onClick={backToTop}>
-          Back to top
+          {t("Back to top")}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
         </button>
       </div>

@@ -1,0 +1,34 @@
+.navbar-actions .language-switch,
+.footer-bottom .language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 6px 10px;
+  border-radius: 20px;
+  border: 1px solid #8888;
+  font: 600 15px/1.5 Arial, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+}
+.language-switch:hover { border-color: currentColor; }
+html[dir="rtl"] body,
+html[dir="rtl"] :is(button, input, textarea, select, h1, h2, h3, h4, p, label, a, span) {
+  font-family: Tahoma, Arial, sans-serif;
+  letter-spacing: normal;
+}
+[dir="rtl"] .account-dropdown { right: auto; left: 0; }
+[dir="rtl"] .account-dropdown :is(button, a) { text-align: start; }
+[dir="rtl"] .navbar-links { margin-left: 0; }
+[dir="rtl"] :is(input[type="email"], input[type="tel"], .flipbook-stage, .slider-track) {
+  direction: ltr;
+}
+[dir="rtl"] .slider-track .slide { direction: rtl; }
+[dir="rtl"] .slider-content { left: auto; right: 8%; text-align: right; }
+@media (max-width: 768px) {
+  [dir="rtl"] .navbar-actions { margin-left: 0; margin-right: auto; }
+  .footer .footer-bottom { flex-wrap: wrap; gap: 12px; }
+}
+[dir="rtl"] .navbar-links a { padding-inline: 3px; }

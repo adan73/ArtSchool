@@ -1,3 +1,4 @@
+import { useTranslation } from "../../../language";
 
 import { useState, type ReactNode } from "react";
 import Navbar from "../Navbar/Navbar";
@@ -8,6 +9,7 @@ type HostLayoutProps = {
 };
 
 function HostLayout({ children }: HostLayoutProps) {
+  const t = useTranslation();
   const [editMode, setEditMode] = useState(false);
 
   return (
@@ -20,7 +22,7 @@ function HostLayout({ children }: HostLayoutProps) {
           className={!editMode ? "selected" : ""}
           onClick={() => setEditMode(false)}
         >
-          Visitor View
+          {t("Visitor View")}
         </button>
 
         <button
@@ -28,7 +30,7 @@ function HostLayout({ children }: HostLayoutProps) {
           className={editMode ? "selected" : ""}
           onClick={() => setEditMode(true)}
         >
-          Edit View
+          {t("Edit View")}
         </button>
       </div>
 

@@ -1,8 +1,10 @@
+import { useTranslation } from "../../language";
 
 import useStudentsLogic from "./StudentsLogic";
 import "./Students.css";
 
 export default function StudentHost() {
+  const t = useTranslation();
   const {
     // Exhibition PDF upload
     uploadYear,
@@ -61,25 +63,24 @@ export default function StudentHost() {
         {/* PAGE INTRO */}
         <section className="students-intro">
           <p className="students-eyebrow">
-            48 Art Center · Student Exhibitions
+            {t("48 Art Center · Student Exhibitions")}
           </p>
-          <h1>Manage Students</h1>
-          <p>Upload exhibition books and manage student artwork.</p>
+          <h1>{t("Manage Students")}</h1>
+          <p>{t("Upload exhibition books and manage student artwork.")}</p>
         </section>
 
         {/* EXHIBITION PDF UPLOAD */}
         <section className="students-upload">
           <div className="students-upload-header">
-            <h2>Manage Student Exhibitions</h2>
+            <h2>{t("Manage Student Exhibitions")}</h2>
             <p>
-              Upload an exhibition PDF for a specific year.
-              Each year can have one exhibition book.
+              {t("Upload an exhibition PDF for a specific year. Each year can have one exhibition book.")}
             </p>
           </div>
 
           <form onSubmit={handleUpload}>
             <label htmlFor="exhibition-year">
-              Exhibition Year
+              {t("Exhibition Year")}
             </label>
             <input
               id="exhibition-year"
@@ -94,12 +95,12 @@ export default function StudentHost() {
             />
 
             <label htmlFor="exhibition-title">
-              Exhibition Title
+              {t("Exhibition Title")}
             </label>
             <input
               id="exhibition-title"
               type="text"
-              placeholder="Enter exhibition title"
+              placeholder={t("Enter exhibition title")}
               value={uploadTitle}
               onChange={(event) =>
                 setUploadTitle(event.target.value)
@@ -108,7 +109,7 @@ export default function StudentHost() {
             />
 
             <label htmlFor="exhibition-pdf">
-              Exhibition PDF
+              {t("Exhibition PDF")}
             </label>
             <input
               id="exhibition-pdf"
@@ -122,14 +123,14 @@ export default function StudentHost() {
 
             {uploadFile && (
               <p className="students-selected-file">
-                Selected: {uploadFile.name}
+                {t("Selected:")} {uploadFile.name}
               </p>
             )}
 
             <button type="submit" disabled={uploading}>
               {uploading
-                ? "Uploading PDF..."
-                : "Upload Exhibition PDF"}
+                ? t("Uploading PDF...")
+                : t("Upload Exhibition PDF")}
             </button>
 
             {uploadMessage && (
@@ -137,7 +138,7 @@ export default function StudentHost() {
                 role="status"
                 className="students-upload-message"
               >
-                {uploadMessage}
+                {t(uploadMessage)}
               </p>
             )}
           </form>
@@ -146,21 +147,20 @@ export default function StudentHost() {
         {/* ADD STUDENT ARTWORK */}
         <section className="students-upload">
           <div className="students-upload-header">
-            <h2>Add Student Artwork</h2>
+            <h2>{t("Add Student Artwork")}</h2>
             <p>
-              Add each student's artwork individually.
-              Each student can have one artwork per exhibition year.
+              {t("Add each student's artwork individually. Each student can have one artwork per exhibition year.")}
             </p>
           </div>
 
           <form onSubmit={handleArtworkUpload}>
             <label htmlFor="student-name">
-              Student Name
+              {t("Student Name")}
             </label>
             <input
               id="student-name"
               type="text"
-              placeholder="Enter student's full name"
+              placeholder={t("Enter student's full name")}
               value={artworkStudentName}
               onChange={(event) =>
                 setArtworkStudentName(event.target.value)
@@ -170,7 +170,7 @@ export default function StudentHost() {
             />
 
             <label htmlFor="artwork-year">
-              Exhibition Year
+              {t("Exhibition Year")}
             </label>
             <select
               id="artwork-year"
@@ -181,7 +181,7 @@ export default function StudentHost() {
               required
             >
               <option value="">
-                Select exhibition year
+                {t("Select exhibition year")}
               </option>
 
               {exhibitions.map((item) => (
@@ -191,11 +191,11 @@ export default function StudentHost() {
               ))}
             </select>
 
-            {loading && <p>Loading exhibitions...</p>}
-            {error && <p role="alert">{error}</p>}
+            {loading && <p>{t("Loading exhibitions...")}</p>}
+            {error && <p role="alert">{t(error)}</p>}
 
             <label htmlFor="artwork-page">
-              PDF Page Number
+              {t("PDF Page Number")}
             </label>
             <input
               id="artwork-page"
@@ -207,7 +207,7 @@ export default function StudentHost() {
                   (item) => item.year === Number(artworkYear)
                 )?.pageCount ?? undefined
               }
-              placeholder="e.g. 12"
+              placeholder={t("e.g. 12")}
               value={artworkPage}
               onChange={(event) =>
                 setArtworkPage(event.target.value)
@@ -216,12 +216,12 @@ export default function StudentHost() {
             />
 
             <label htmlFor="artwork-title">
-              Artwork Title (Optional)
+              {t("Artwork Title (Optional)")}
             </label>
             <input
               id="artwork-title"
               type="text"
-              placeholder="Enter artwork title"
+              placeholder={t("Enter artwork title")}
               value={artworkTitle}
               onChange={(event) =>
                 setArtworkTitle(event.target.value)
@@ -230,7 +230,7 @@ export default function StudentHost() {
             />
 
             <label htmlFor="artwork-image">
-              Artwork Image
+              {t("Artwork Image")}
             </label>
             <input
               id="artwork-image"
@@ -245,7 +245,7 @@ export default function StudentHost() {
 
             {artworkFile && (
               <p className="students-selected-file">
-                Selected: {artworkFile.name}
+                {t("Selected:")} {artworkFile.name}
               </p>
             )}
 
@@ -258,8 +258,8 @@ export default function StudentHost() {
               }
             >
               {artworkUploading
-                ? "Uploading Artwork..."
-                : "Add Student Artwork"}
+                ? t("Uploading Artwork...")
+                : t("Add Student Artwork")}
             </button>
 
             {artworkMessage && (
@@ -267,7 +267,7 @@ export default function StudentHost() {
                 role="status"
                 className="students-upload-message"
               >
-                {artworkMessage}
+                {t(artworkMessage)}
               </p>
             )}
           </form>
@@ -276,10 +276,9 @@ export default function StudentHost() {
         {/* STUDENT MANAGEMENT TABLE */}
         <section className="students-upload">
           <div className="students-upload-header">
-            <h2>Manage Student Artworks</h2>
+            <h2>{t("Manage Student Artworks")}</h2>
             <p>
-              View, edit, or delete student artworks
-              from all exhibition years.
+              {t("View, edit, or delete student artworks from all exhibition years.")}
             </p>
           </div>
 
@@ -288,22 +287,22 @@ export default function StudentHost() {
               role="status"
               className="students-upload-message"
             >
-              {managementMessage}
+              {t(managementMessage)}
             </p>
           )}
 
           {managedArtworks.length === 0 ? (
-            <p>No student artworks have been added yet.</p>
+            <p>{t("No student artworks have been added yet.")}</p>
           ) : (
             <div className="students-management-scroll">
               <table className="students-management-table">
                 <thead>
                   <tr>
-                    <th>Student Name</th>
-                    <th>Exhibition Year</th>
-                    <th>PDF Page</th>
-                    <th>Artwork</th>
-                    <th>Actions</th>
+                    <th>{t("Student Name")}</th>
+                    <th>{t("Exhibition Year")}</th>
+                    <th>{t("PDF Page")}</th>
+                    <th>{t("Artwork")}</th>
+                    <th>{t("Actions")}</th>
                   </tr>
                 </thead>
 
@@ -332,7 +331,7 @@ export default function StudentHost() {
                               startEditingArtwork(artwork)
                             }
                           >
-                            Edit
+                            {t("Edit")}
                           </button>
 
                           <button
@@ -343,7 +342,7 @@ export default function StudentHost() {
                               handleDeleteArtwork(artwork.id)
                             }
                           >
-                            Delete
+                            {t("Delete")}
                           </button>
                         </div>
                       </td>
@@ -360,10 +359,10 @@ export default function StudentHost() {
               onSubmit={handleEditArtwork}
               className="students-edit-form"
             >
-              <h3>Edit Student Artwork</h3>
+              <h3>{t("Edit Student Artwork")}</h3>
 
               <label htmlFor="edit-student-name">
-                Student Name
+                {t("Student Name")}
               </label>
               <input
                 id="edit-student-name"
@@ -377,7 +376,7 @@ export default function StudentHost() {
               />
 
               <label htmlFor="edit-artwork-year">
-                Exhibition Year
+                {t("Exhibition Year")}
               </label>
               <select
                 id="edit-artwork-year"
@@ -395,7 +394,7 @@ export default function StudentHost() {
               </select>
 
               <label htmlFor="edit-artwork-page">
-                PDF Page Number
+                {t("PDF Page Number")}
               </label>
               <input
                 id="edit-artwork-page"
@@ -416,7 +415,7 @@ export default function StudentHost() {
               />
 
               <label htmlFor="edit-artwork-title">
-                Artwork Title (Optional)
+                {t("Artwork Title (Optional)")}
               </label>
               <input
                 id="edit-artwork-title"
@@ -434,8 +433,8 @@ export default function StudentHost() {
                   disabled={managementBusy}
                 >
                   {managementBusy
-                    ? "Saving..."
-                    : "Save Changes"}
+                    ? t("Saving...")
+                    : t("Save Changes")}
                 </button>
 
                 <button
@@ -443,7 +442,7 @@ export default function StudentHost() {
                   onClick={cancelEditingArtwork}
                   disabled={managementBusy}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             </form>

@@ -1,10 +1,11 @@
+import { useTranslation, usePostTranslation } from "../../language";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import "./ProfilePage.css";
 
 type Registration = { username: string; enrolledAt?: string; enrollmentOnly: boolean; id: number; className: string; fullName: string; status: string; createdAt: string; declineReason?: string };
-const date = (value: string) => value ? new Date(value).toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric"}) : "Unavailable";
+
 const tabs = ["Profile", "My classes", "Account"] as const;
 const icons = [
   "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
@@ -22,6 +23,9 @@ function fields(user: Profile): Profile {
 }
 
 export default function ProfilePage() {
+  const t = useTranslation();
+  const localize = usePostTranslation();
+  const date = (value: string) => value ? new Date(value).toLocaleDateString(t("en-GB"), {day:"numeric",month:"long",year:"numeric"}) : t("Unavailable");
   const navigate = useNavigate();
   const [saved, setSaved] = useState<Profile>();
   const [draft, setDraft] = useState<Profile>();
@@ -125,7 +129,7 @@ export default function ProfilePage() {
   }
 
   async function remove(item?: Registration) {
-    if (item && !window.confirm("Cancel the registration for " + item.fullName + " in " + item.className + "?")) return;
+    if (item && !window.confirm(t("Cancel the registration for ") + item.fullName + t(" in ") + item.className + t("?"))) return;
     setSaving(true);
     try {
       const res = await fetch(item ? (item.enrollmentOnly ? "/api/account/enrollments/" : "/api/account/registrations/") + item.id : "/api/account", {
@@ -143,7 +147,7 @@ export default function ProfilePage() {
     } finally { setSaving(false); setPassword(""); }
   }
 
-  if (!saved || !draft) return <main className="profile-page">{message || "Loading profile."}</main>;
+  if (!saved || !draft) return <main className="profile-page">{t(message || "Loading profile.")}</main>;
   const name = [saved.firstName,saved.lastName].filter(Boolean).join(" ") || saved.username;
   const results = classes?.filter(row => [row.className,row.fullName,row.username,row.status].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   return <>
@@ -154,8 +158,8 @@ export default function ProfilePage() {
           <div className="pf-avatar">
             {draft.avatar ? <img src={draft.avatar} alt="" /> : saved.username.slice(0,2).toUpperCase()}
             {tab === "Profile" && <>
-              <button className="pf-camera" type="button" disabled={saving} aria-label="Choose profile photo"
-                title="Choose profile photo" onClick={() => document.getElementById("pf-file")?.click()}>
+              <button className="pf-camera" type="button" disabled={saving} aria-label={t("Choose profile photo")}
+                title={t("Choose profile photo")} onClick={() => document.getElementById("pf-file")?.click()}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M3 6h4l2-3h6l2 3h4v14H3z" strokeLinejoin="round" />
                   <circle cx="12" cy="13" r="4" />
@@ -167,85 +171,85 @@ export default function ProfilePage() {
           </div>
           <div>
             <h1>{name}</h1>
-            <p>{saved.isHost ? "Host" : "Member"}{saved.createdAt && <> &middot; Joined {date(saved.createdAt)}</>}</p>
+            <p>{saved.isHost ? t("Host") : t("Member")}{saved.createdAt && <> {t("· Joined")} {date(saved.createdAt)}</>}</p>
             {editing && draft.avatar && <button type="button" disabled={saving} className="pf-remove"
-              onClick={() => {setDraft({...draft,avatar:""});setMessage("");}}>Remove photo</button>}
+              onClick={() => {setDraft({...draft,avatar:""});setMessage("");}}>{t("Remove photo")}</button>}
           </div>
         </header>
-        <nav aria-label="Profile sections">
+        <nav aria-label={t("Profile sections")}>
           {tabs.map((label,i) => <button key={label} type="button" disabled={saving}
             aria-current={tab === label ? "page" : undefined} onClick={() => {
               if (tab === label) return;
-              if (editing && draft !== saved && !window.confirm("Discard your unsaved profile changes?")) return;
+              if (editing && draft !== saved && !window.confirm(t("Discard your unsaved profile changes?"))) return;
               setTab(label); setDraft(saved); setPassword(""); setEditing(false); setConfirming(false);
               setClasses(undefined); setMessage(""); setQuery("");
             }}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d={icons[i]} /></svg>
-            {label}
+            {t(label)}
           </button>)}
         </nav>
         <div className="pf-content">
           <section className="pf-card">
             <div className="pf-body">
-              <output role="status">{message}
-                {tab === "My classes" && !classes && message && <button type="button" onClick={() => { setMessage(""); setRetry(n => n + 1); }}>Try again</button>}
+              <output role="status">{t(message)}
+                {tab === "My classes" && !classes && message && <button type="button" onClick={() => { setMessage(""); setRetry(n => n + 1); }}>{t("Try again")}</button>}
               </output>
               {tab === "Profile" && <>
                 <div className="pf-row">
-                  <h2>Personal details</h2>
-                  {!editing && <button disabled={saving} onClick={() => {setEditing(true);setMessage("");}}>Edit profile</button>}
+                  <h2>{t("Personal details")}</h2>
+                  {!editing && <button disabled={saving} onClick={() => {setEditing(true);setMessage("");}}>{t("Edit profile")}</button>}
                 </div>
                 {!editing ? (
                   <dl className="pf-grid">
-                    <div><dt>First name</dt><dd>{saved.firstName || "Not set"}</dd></div>
-                    <div><dt>Last name</dt><dd>{saved.lastName || "Not set"}</dd></div>
-                    <div><dt>Username</dt><dd>{saved.username}</dd></div>
-                    <div><dt>Email address</dt><dd>{saved.email}</dd></div>
+                    <div><dt>{t("First name")}</dt><dd>{saved.firstName || t("Not set")}</dd></div>
+                    <div><dt>{t("Last name")}</dt><dd>{saved.lastName || t("Not set")}</dd></div>
+                    <div><dt>{t("Username")}</dt><dd>{saved.username}</dd></div>
+                    <div><dt>{t("Email address")}</dt><dd>{saved.email}</dd></div>
                   </dl>
                 ) : <form onSubmit={submit}>
                 <fieldset disabled={saving}>
                   <div className="pf-grid">
                     {(["firstName","lastName","username","email"] as const).map(key =>
-                      <label key={key}>{{firstName:"First name",lastName:"Last name",username:"Username",email:"Email address"}[key]}
-                        <input value={draft[key]} placeholder="Not set" type={key==="email"?"email":"text"}
+                      <label key={key}>{t({firstName:"First name",lastName:"Last name",username:"Username",email:"Email address"}[key])}
+                        <input value={draft[key]} placeholder={t("Not set")} type={key==="email"?"email":"text"}
                           required={key==="username" || key==="email"} maxLength={key==="email"?255:key==="username"?50:100}
                           onChange={e => {setMessage(""); setDraft({...draft,[key]:e.target.value});}} />
                       </label>)}
-                    {changingEmail && <label>Current password to change email<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>}
+                    {changingEmail && <label>{t("Current password to change email")}<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>}
                   </div>
                   {editing && <div className="pf-actions">
-                    <button type="submit">Save changes</button>
-                    <button type="button" className="pf-soft" onClick={() => {setDraft(saved);setEditing(false);setPassword("");setMessage("");}}>Cancel</button>
+                    <button type="submit">{t("Save changes")}</button>
+                    <button type="button" className="pf-soft" onClick={() => {setDraft(saved);setEditing(false);setPassword("");setMessage("");}}>{t("Cancel")}</button>
                   </div>}
                 </fieldset>
               </form>}
               </>}
               {tab === "My classes" && <>
                 <div className="pf-row">
-                  <h2>My classes</h2>
-                  <input type="search" aria-label="Search registrations" placeholder="Search classes" value={query} onChange={e => setQuery(e.target.value)} />
+                  <h2>{t("My classes")}</h2>
+                  <input type="search" aria-label={t("Search registrations")} placeholder={t("Search classes")} value={query} onChange={e => setQuery(e.target.value)} />
                 </div>
-                <p>Your class requests and enrollments appear here. Contact the school about guest bookings.</p>
-                {!results && !message && <p>Loading registrations.</p>}
-                {results?.length === 0 && <p>{query ? "No matching classes." : "No linked registrations yet."}</p>}
+                <p>{t("Your class requests and enrollments appear here. Contact the school about guest bookings.")}</p>
+                {!results && !message && <p>{t("Loading registrations.")}</p>}
+                {results?.length === 0 && <p>{query ? t("No matching classes.") : t("No linked registrations yet.")}</p>}
                 {results?.map(row => <article key={(row.enrollmentOnly ? "enrollment-" : "request-") + row.id} className="pf-row">
-                  <div><strong>{row.className || "Class unavailable"}</strong>
+                  <div><strong>{localize(row.className ?? "") || t("Class unavailable")}</strong>
                     <p>{row.fullName} &middot; @{row.username}</p>
-                    <small>{row.enrolledAt ? "Enrolled" : "Requested"} {date(row.enrolledAt || row.createdAt)}</small>
+                    <small>{row.enrolledAt ? t("Enrolled") : t("Requested")} {date(row.enrolledAt || row.createdAt)}</small>
                     <br />
-                    <span>{row.status}</span>{row.declineReason && <p>{row.declineReason}</p>}</div>
-                  {["PENDING","ACCEPTED"].includes(row.status) && <button disabled={saving} className="pf-danger" onClick={() => remove(row)}>Cancel registration</button>}
+                    <span>{t(row.status)}</span>{row.declineReason && <p>{row.declineReason}</p>}</div>
+                  {["PENDING","ACCEPTED"].includes(row.status) && <button disabled={saving} className="pf-danger" onClick={() => remove(row)}>{t("Cancel registration")}</button>}
                 </article>)}
               </>}
               {tab === "Account" && <>
-                <h2>Delete account</h2>
-                <p>This permanently deletes your profile, photo and linked class requests, including accepted registrations. Your seats will be released. Guest bookings stay separate.</p>
-                {!confirming ? <button className="pf-danger" onClick={() => setConfirming(true)}>Delete account</button> :
+                <h2>{t("Delete account")}</h2>
+                <p>{t("This permanently deletes your profile, photo and linked class requests, including accepted registrations. Your seats will be released. Guest bookings stay separate.")}</p>
+                {!confirming ? <button className="pf-danger" onClick={() => setConfirming(true)}>{t("Delete account")}</button> :
                   <form onSubmit={e => {e.preventDefault();remove();}}>
-                    <label>Enter your current password to confirm<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>
+                    <label>{t("Enter your current password to confirm")}<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label>
                     <div className="pf-actions">
-                      <button disabled={saving} type="button" className="pf-soft" onClick={() => {setConfirming(false);setPassword("");setMessage("");}}>Keep account</button>
-                      <button disabled={saving} className="pf-danger" type="submit">Permanently delete my account</button>
+                      <button disabled={saving} type="button" className="pf-soft" onClick={() => {setConfirming(false);setPassword("");setMessage("");}}>{t("Keep account")}</button>
+                      <button disabled={saving} className="pf-danger" type="submit">{t("Permanently delete my account")}</button>
                     </div>
                   </form>}
               </>}

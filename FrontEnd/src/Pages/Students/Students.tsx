@@ -1,3 +1,4 @@
+import { useTranslation } from "../../language";
 import ExhibitionFlipBook from "./FlipBook/ExhibitionFlipBook";
 import Navbar from "../components/Navbar/Navbar";
 import useStudentsLogic from "./StudentsLogic";
@@ -18,6 +19,7 @@ export default function Students({
 }
 
 function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
+  const t = useTranslation();
   const {
     exhibitions,
     exhibition,
@@ -39,32 +41,31 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
       <main className="students-main">
         <section className="students-intro">
           <p className="students-eyebrow">
-            48 Art Center · Student Exhibitions
+            {t("48 Art Center · Student Exhibitions")}
           </p>
 
-          <h1>Our Students</h1>
+          <h1>{t("Our Students")}</h1>
 
           <p>
-            Discover the artists behind the work. Explore our annual exhibition
-            books and browse the students' paintings.
+            {t("Discover the artists behind the work. Explore our annual exhibition books and browse the students' paintings.")}
           </p>
         </section>
 
         {/* EXHIBITION YEAR FILTER */}
         <section className="students-years">
           <div className="students-years-header">
-            <p className="students-eyebrow">Explore our exhibitions</p>
+            <p className="students-eyebrow">{t("Explore our exhibitions")}</p>
 
-            <h2>Exhibitions by Year</h2>
+            <h2>{t("Exhibitions by Year")}</h2>
           </div>
 
           {loading ? (
-            <p>Loading exhibitions...</p>
+            <p>{t("Loading exhibitions...")}</p>
           ) : error ? (
-            <p role="alert">{error}</p>
+            <p role="alert">{t(error)}</p>
           ) : exhibitions.length === 0 ? (
             <div className="students-empty">
-              <p>No exhibitions have been uploaded yet.</p>
+              <p>{t("No exhibitions have been uploaded yet.")}</p>
             </div>
           ) : (
             <div className="students-year-buttons">
@@ -91,7 +92,7 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
             <section id="student-book" className="students-book">
               <div className="students-book-header">
                 <div>
-                  <p className="students-eyebrow">Exhibition Catalog</p>
+                  <p className="students-eyebrow">{t("Exhibition Catalog")}</p>
 
                   <h2>
                     {exhibition.title} · {exhibition.year}
@@ -115,19 +116,19 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
             >
               <div className="students-gallery-header">
                 <div>
-                  <p className="students-eyebrow">Meet the artists</p>
+                  <p className="students-eyebrow">{t("Meet the artists")}</p>
 
-                  <h2 id="student-gallery-title">Student Gallery</h2>
+                  <h2 id="student-gallery-title">{t("Student Gallery")}</h2>
 
-                  <p>Paintings from {exhibition.title}</p>
+                  <p>{t("Paintings from")} {exhibition.title}</p>
                 </div>
 
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search student name..."
-                  aria-label="Search students"
+                  placeholder={t("Search student name...")}
+                  aria-label={t("Search students")}
                 />
               </div>
 
@@ -135,8 +136,8 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
                 <div className="students-empty">
                   <p>
                     {search
-                      ? "No students match your search."
-                      : "No student artwork is available yet."}
+                      ? t("No students match your search.")
+                      : t("No student artwork is available yet.")}
                   </p>
                 </div>
               ) : (
@@ -155,10 +156,10 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
                         <h3>{artwork.studentName}</h3>
 
                         <p>
-                          {artwork.title || "Artwork"}
+                          {artwork.title || t("Artwork")}
 
                           {artwork.pdfPage !== null &&
-                            ` · Catalog page ${artwork.pdfPage}`}
+                            ` · ${t("Catalog page")} ${artwork.pdfPage}`}
                         </p>
 
                         {artwork.pdfPage !== null && (
@@ -166,7 +167,7 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
                             type="button"
                             onClick={() => goToPage(artwork.pdfPage!)}
                           >
-                            View in book →
+                            {t("View in book →")}
                           </button>
                         )}
                       </div>
