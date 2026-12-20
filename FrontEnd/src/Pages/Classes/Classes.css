@@ -246,12 +246,13 @@
   background: white;
   border: 1px solid #ccc;
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .calendar-header {
+  min-width: 955px;
   display: grid;
-  grid-template-columns: 80px repeat(5, 1fr);
+  grid-template-columns: 80px repeat(7, minmax(125px, 1fr));
   border-bottom: 2px solid #ccc;
 }
 
@@ -267,14 +268,16 @@
 }
 
 .calendar-body {
+  min-width: 955px;
   display: grid;
-  grid-template-columns: 80px repeat(5, 1fr);
+  grid-template-columns: 80px repeat(7, minmax(125px, 1fr));
 }
 
 .time-column {
   border-right: 1px solid #ddd;
 }
 
+.time-slot, .calendar-cell, .calendar-class { box-sizing: border-box; }
 .time-slot {
   height: 70px;
   padding: 8px 10px;

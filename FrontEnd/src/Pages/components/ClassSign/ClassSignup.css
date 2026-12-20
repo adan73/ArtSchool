@@ -1,3 +1,10 @@
+.class-signup-area {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
 .class-signup-trigger {
   display: inline-flex;
   align-items: center;

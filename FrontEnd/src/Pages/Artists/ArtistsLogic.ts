@@ -23,12 +23,12 @@ export function artistImageUrl(url: string | null | undefined): string {
     return url;
   }
 
-  return `http://localhost:8080${url.startsWith("/") ? "" : "/"}${url}`;
+  return `${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
-export async function getArtists(): Promise<ArtistsPost[]> {
+export async function getArtists(signal?: AbortSignal): Promise<ArtistsPost[]> {
   const response = await fetch("/api/Artists", {
-    credentials: "include",
+    credentials: "include", signal,
   });
 
   if (!response.ok) {

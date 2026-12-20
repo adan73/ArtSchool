@@ -115,8 +115,15 @@ public class AccountController {
         if (hashes.isEmpty() || input.password() == null ||
                 !new BCryptPasswordEncoder().matches(input.password(), hashes.get(0)))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        deleteLockedAccount(id);
+        session.invalidate();
+    }
+
+    // Both callers lock the user row before releasing seats in the same transaction.
+    void deleteLockedAccount(long id) {
+        if (Boolean.TRUE.equals(db.queryForObject("select is_owner from users where id=?", Boolean.class,id)))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         remove(id, null);
         db.update("delete from users where id = ?", id);
-        session.invalidate();
     }
 }

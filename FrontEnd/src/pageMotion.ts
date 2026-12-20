@@ -2,9 +2,10 @@ import "./pageMotion.css";
 
 // Target content, leaving navigation, fixed overlays and interactive canvases alone.
 const targets = [
+  ".opening-copy", ".opening-art", ".studio-page > h1", ".studio-totals > div",
   ".home-announcement", ".home-slider", ".classes-box", ".artists-section",
   ".home-news-section", ".events-section", ".store-preview", ".footer-content",
-  ".classes-header", ".class-filters", ".schedule-heading", ".weekly-calendar",
+  ".classes-header", ".schedule-heading", ".weekly-calendar",
   ".class-details-heading", ".class-detail", ".signup-success",
   ".Artists-header", ".Artists-box", ".Artists-empty",
   ".events-header", ".events-empty", ".news-header", ".news-box", ".news-empty",

@@ -48,6 +48,8 @@ public class BrowserLogins {
 
     @Transactional
     public void issue(long userId, HttpServletRequest request, HttpServletResponse response) {
+        if (db.queryForList("select id from users where id=? and suspended is not true for update", Long.class, userId).isEmpty())
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
         revoke(request);
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
@@ -70,7 +72,7 @@ public class BrowserLogins {
         String token = login.getValue();
         String digest = hash(token);
         // Validate on each request so a revoked login cannot survive in another servlet session.
-        return db.query("select user_id, expires_at from browser_logins where token_hash=? and expires_at > current_timestamp",
+        return db.query("select user_id, expires_at from browser_logins where token_hash=? and expires_at > current_timestamp and exists (select 1 from users u where u.id=browser_logins.user_id and u.suspended is not true)",
                 rs -> {
                     if (!rs.next()) return null;
                     Instant expiry = rs.getTimestamp(2).toInstant();

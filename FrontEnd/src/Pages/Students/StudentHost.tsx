@@ -1,3 +1,4 @@
+import BookEditor from "./BookEditor";
 import { useTranslation } from "../../language";
 
 import useStudentsLogic from "./StudentsLogic";
@@ -6,20 +7,11 @@ import "./Students.css";
 export default function StudentHost() {
   const t = useTranslation();
   const {
-    // Exhibition PDF upload
-    uploadYear,
-    setUploadYear,
-    uploadTitle,
-    setUploadTitle,
-    uploadFile,
-    setUploadFile,
-    uploading,
-    uploadMessage,
-    handleUpload,
+    updateBook,
 
     // Exhibitions
     exhibitions,
-    loading,
+    loading, retry,
     error,
 
     // Student artwork upload
@@ -69,80 +61,7 @@ export default function StudentHost() {
           <p>{t("Upload exhibition books and manage student artwork.")}</p>
         </section>
 
-        {/* EXHIBITION PDF UPLOAD */}
-        <section className="students-upload">
-          <div className="students-upload-header">
-            <h2>{t("Manage Student Exhibitions")}</h2>
-            <p>
-              {t("Upload an exhibition PDF for a specific year. Each year can have one exhibition book.")}
-            </p>
-          </div>
-
-          <form onSubmit={handleUpload}>
-            <label htmlFor="exhibition-year">
-              {t("Exhibition Year")}
-            </label>
-            <input
-              id="exhibition-year"
-              type="number"
-              min="1900"
-              max="2100"
-              value={uploadYear}
-              onChange={(event) =>
-                setUploadYear(Number(event.target.value))
-              }
-              required
-            />
-
-            <label htmlFor="exhibition-title">
-              {t("Exhibition Title")}
-            </label>
-            <input
-              id="exhibition-title"
-              type="text"
-              placeholder={t("Enter exhibition title")}
-              value={uploadTitle}
-              onChange={(event) =>
-                setUploadTitle(event.target.value)
-              }
-              required
-            />
-
-            <label htmlFor="exhibition-pdf">
-              {t("Exhibition PDF")}
-            </label>
-            <input
-              id="exhibition-pdf"
-              type="file"
-              accept=".pdf,application/pdf"
-              onChange={(event) =>
-                setUploadFile(event.target.files?.[0] ?? null)
-              }
-              required
-            />
-
-            {uploadFile && (
-              <p className="students-selected-file">
-                {t("Selected:")} {uploadFile.name}
-              </p>
-            )}
-
-            <button type="submit" disabled={uploading}>
-              {uploading
-                ? t("Uploading PDF...")
-                : t("Upload Exhibition PDF")}
-            </button>
-
-            {uploadMessage && (
-              <p
-                role="status"
-                className="students-upload-message"
-              >
-                {t(uploadMessage)}
-              </p>
-            )}
-          </form>
-        </section>
+        <BookEditor books={exhibitions} update={updateBook} loading={loading} error={error} retry={retry} />
 
         {/* ADD STUDENT ARTWORK */}
         <section className="students-upload">
@@ -153,7 +72,7 @@ export default function StudentHost() {
             </p>
           </div>
 
-          <form onSubmit={handleArtworkUpload}>
+          <form data-student="" data-unsaved={Boolean(artworkStudentName || artworkFile || artworkTitle || artworkPage)} onSubmit={handleArtworkUpload}>
             <label htmlFor="student-name">
               {t("Student Name")}
             </label>
@@ -192,7 +111,6 @@ export default function StudentHost() {
             </select>
 
             {loading && <p>{t("Loading exhibitions...")}</p>}
-            {error && <p role="alert">{t(error)}</p>}
 
             <label htmlFor="artwork-page">
               {t("PDF Page Number")}
@@ -291,7 +209,7 @@ export default function StudentHost() {
             </p>
           )}
 
-          {managedArtworks.length === 0 ? (
+          {loading || error ? null : managedArtworks.length === 0 ? (
             <p>{t("No student artworks have been added yet.")}</p>
           ) : (
             <div className="students-management-scroll">

@@ -38,6 +38,7 @@ public class PublicTranslations {
         Set<String> texts = new LinkedHashSet<>();
         db.query("""
                 select title, details from news
+                union all select title, description from exhibitions
                 union all select title, details from events
                 union all select name, description from classes
                 union all select specialization, bio from artists

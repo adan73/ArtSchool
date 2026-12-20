@@ -85,37 +85,44 @@ function useHomeLogic() {
   const [news, setNews] = useState<News[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [products, setProducts] = useState<ShopProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [requested, setRequested] = useState(["home", "Artists", "news", "events", "shop"]);
+  const [pending, setPending] = useState(["home", "Artists", "news", "events", "shop"]);
   const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
     async function load<T>(path: string, update: (data: T) => void) {
+      if (!requested.includes(path)) return;
       try {
-        const response = await fetch("/api/" + path, { signal: controller.signal });
+        const response = await fetch("/api/" + path, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
         if (!response.ok) throw new Error();
-        if (response.status !== 204) update(await response.json());
+        if (response.status !== 204) {
+          const data = await response.json();
+          if (path === "home" ? !Array.isArray(data?.slides) || !Array.isArray(data?.hidden) : !Array.isArray(data)) throw new Error();
+          if (!controller.signal.aborted) update(data);
+        }
       } catch {
         if (!controller.signal.aborted) setErrors(old => [...old, path]);
+      } finally {
+        if (!controller.signal.aborted) setPending(old => old.filter(item => item !== path));
       }
     }
-    Promise.all([
+    void Promise.all([
       load<Settings>("home", setSettings),
       load<Artist[]>("Artists", setArtists),
       load<News[]>("news", items => setNews(sortNewest(items))),
       load<Event[]>("events", items => setEvents(sortNewest(items))),
       load<ShopProduct[]>("shop", items => setProducts(sortNewest(items))),
-    ]).then(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
+    ]);
     return () => controller.abort();
-  }, []);
+  }, [requested]);
 
   const paintings = sortNewest(artists.flatMap(artist =>
     (artist.artworks ?? []).filter(a => a.artImage).map(a => ({ ...a, artistName: artist.fullName }))
   ));
   return {
-    settings, setSettings, loading, errors,
+    settings, setSettings, loading: pending.length > 0, pending, errors,
+    retry: () => { const paths = [...new Set([...pending,...errors])]; setPending(paths); setErrors([]); setRequested(paths); },
     catalog: { paintings, artists, news, events, products },
     imageOpen, openImage: () => setImageOpen(true), closeImage: () => setImageOpen(false),
     artists: selected(artists, settings.artists, artists),

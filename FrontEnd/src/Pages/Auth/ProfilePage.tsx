@@ -1,6 +1,7 @@
+import LoadState from "../../LoadState";
 import { useTranslation, usePostTranslation } from "../../language";
 import { useEffect, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import "./ProfilePage.css";
 
@@ -12,17 +13,22 @@ const icons = [
   "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
   "M12 2L4 5v6q0 7 8 11 8-4 8-11V5z M9 12l2 2 4-5"
 ];
-type Profile = { avatar: string; createdAt: string; isHost: boolean; username: string; email: string; firstName: string; lastName: string };
+type Profile = { isOwner:boolean; emailVerified:boolean; avatar: string; createdAt: string; isHost: boolean; username: string; email: string; firstName: string; lastName: string };
 
 function fields(user: Profile): Profile {
   return {
-    avatar: user.avatar ?? "", createdAt: user.createdAt, isHost: user.isHost,
+    isOwner:user.isOwner, emailVerified:user.emailVerified, avatar: user.avatar ?? "", createdAt: user.createdAt, isHost: user.isHost,
     username: user.username, email: user.email,
     firstName: user.firstName ?? "", lastName: user.lastName ?? "",
   };
 }
 
 export default function ProfilePage() {
+  const location = useLocation();
+  return <ProfileContent key={location.key}/>;
+}
+
+function ProfileContent() {
   const t = useTranslation();
   const localize = usePostTranslation();
   const date = (value: string) => value ? new Date(value).toLocaleDateString(t("en-GB"), {day:"numeric",month:"long",year:"numeric"}) : t("Unavailable");
@@ -44,7 +50,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (tab !== "My classes") return;
     const controller = new AbortController();
-    fetch("/api/account/registrations", {signal: controller.signal})
+    fetch("/api/account/registrations", {signal: AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])})
       .then(async res => {
         if (res.status === 401) return navigate("/login", {replace:true});
         if (!res.ok) throw new Error();
@@ -60,7 +66,7 @@ export default function ProfilePage() {
     const controller = new AbortController();
     async function load() {
       try {
-        const res = await fetch("/api/auth/me", { signal: controller.signal });
+        const res = await fetch("/api/auth/me", { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]) });
         if (res.status === 401) return navigate("/login", { replace: true });
         if (!res.ok) throw new Error();
         const data = fields(await res.json());
@@ -72,7 +78,7 @@ export default function ProfilePage() {
     }
     load();
     return () => controller.abort();
-  }, [navigate]);
+  }, [navigate, retry]);
 
   const changingEmail = draft?.email.trim().toLowerCase() !== saved?.email.toLowerCase();
 
@@ -147,13 +153,13 @@ export default function ProfilePage() {
     } finally { setSaving(false); setPassword(""); }
   }
 
-  if (!saved || !draft) return <main className="profile-page">{t(message || "Loading profile.")}</main>;
+  if (!saved || !draft) return <><Navbar/><LoadState retry={message ? ()=>{setMessage("");setRetry(n=>n+1)}:undefined}/></>;
   const name = [saved.firstName,saved.lastName].filter(Boolean).join(" ") || saved.username;
   const results = classes?.filter(row => [row.className,row.fullName,row.username,row.status].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   return <>
     <Navbar key={saved.username + saved.avatar} />
     <main className="profile-page">
-      <div className="pf-shell">
+      <div className="pf-shell" data-unsaved={editing && draft !== saved}>
         <header className="pf-identity">
           <div className="pf-avatar">
             {draft.avatar ? <img src={draft.avatar} alt="" /> : saved.username.slice(0,2).toUpperCase()}
@@ -171,7 +177,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <h1>{name}</h1>
-            <p>{saved.isHost ? t("Host") : t("Member")}{saved.createdAt && <> {t("· Joined")} {date(saved.createdAt)}</>}</p>
+            <p>{saved.isOwner ? t("Owner") : saved.isHost ? t("Host") : t("Member")}{saved.createdAt && <> {t("· Joined")} {date(saved.createdAt)}</>}</p>
             {editing && draft.avatar && <button type="button" disabled={saving} className="pf-remove"
               onClick={() => {setDraft({...draft,avatar:""});setMessage("");}}>{t("Remove photo")}</button>}
           </div>
@@ -204,7 +210,7 @@ export default function ProfilePage() {
                     <div><dt>{t("First name")}</dt><dd>{saved.firstName || t("Not set")}</dd></div>
                     <div><dt>{t("Last name")}</dt><dd>{saved.lastName || t("Not set")}</dd></div>
                     <div><dt>{t("Username")}</dt><dd>{saved.username}</dd></div>
-                    <div><dt>{t("Email address")}</dt><dd>{saved.email}</dd></div>
+                    <div><dt>{t("Email address")}</dt><dd>{saved.email} <small>{saved.emailVerified ? t("Verified") : <Link to="/verify">{t("Verify email")}</Link>}</small></dd></div>
                   </dl>
                 ) : <form onSubmit={submit}>
                 <fieldset disabled={saving}>
@@ -241,7 +247,8 @@ export default function ProfilePage() {
                   {["PENDING","ACCEPTED"].includes(row.status) && <button disabled={saving} className="pf-danger" onClick={() => remove(row)}>{t("Cancel registration")}</button>}
                 </article>)}
               </>}
-              {tab === "Account" && <>
+              {tab === "Account" && saved.isOwner && <><h2>{t("Owner")}</h2><p>{t("The owner account is protected from deletion.")}</p><Link to="/host/users">{t("Manage users")}</Link></>}
+              {tab === "Account" && !saved.isOwner && <>
                 <h2>{t("Delete account")}</h2>
                 <p>{t("This permanently deletes your profile, photo and linked class requests, including accepted registrations. Your seats will be released. Guest bookings stay separate.")}</p>
                 {!confirming ? <button className="pf-danger" onClick={() => setConfirming(true)}>{t("Delete account")}</button> :

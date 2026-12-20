@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "../../language";
 import ClassRoster from "./ClassRoster";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -42,6 +43,7 @@ const days = [
 export default function ClassesHost() {
   const t = useTranslation();
   const [classes, setClasses] = useState<ArtClass[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +52,8 @@ export default function ClassesHost() {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ClassInput>(blank());
   const [classToDelete, setClassToDelete] = useState<ArtClass | null>(null);
-  const [showRequests, setShowRequests] = useState(false);
+  const {state} = useLocation();
+  const [showRequests, setShowRequests] = useState(Boolean(state?.requests));
   const [rosterId, setRosterId] = useState<number | null>(null);
   const formRef = useRef<HTMLElement | null>(null);
 
@@ -70,7 +73,7 @@ export default function ClassesHost() {
   useEffect(() => {
     let active = true;
 
-    getClasses()
+    getClasses(AbortSignal.timeout(15000))
       .then((data) => {
         if (active) setClasses(data);
       })
@@ -84,7 +87,7 @@ export default function ClassesHost() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   function openAdd() {
     setEditingId(null);
@@ -259,7 +262,7 @@ export default function ClassesHost() {
 
       {error && (
         <p role="alert" style={{ color: "#a33" }}>
-          {t(error)}
+          {t(error)} {error === "Failed to load classes." && <button type="button" onClick={()=>{setError("");setLoading(true);setAttempt(n=>n+1)}}>{t("Try again")}</button>}
         </p>
       )}
 
@@ -511,7 +514,7 @@ export default function ClassesHost() {
 
         {loading && <p>{t("Loading classes...")}</p>}
 
-        {!loading && classes.length === 0 && (
+        {!loading && !error && classes.length === 0 && (
           <p>{t("No classes found in the database.")}</p>
         )}
 

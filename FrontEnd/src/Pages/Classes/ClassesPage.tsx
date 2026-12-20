@@ -1,6 +1,8 @@
+import useCollection from "../../useCollection";
+import LoadState from "../../LoadState";
 import { useTranslation, usePostTranslation } from "../../language";
-import { useEffect, useState } from "react";
-import { classGroupLabel, usesGrades, getClasses, type ArtClass } from "./ClassesLogic";
+import { useState } from "react";
+import { classGroupLabel, usesGrades, getClasses } from "./ClassesLogic";
 import Navbar from "../components/Navbar/Navbar";
 import ClassSignup from "../components/ClassSign/ClassSignup";
 import ClassesHost from "./ClassesHost";
@@ -29,34 +31,13 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
   const localize = usePostTranslation();
   const [selectedCategory, setSelectedCategory] = useState<Category>("all");
 
-  const [classes, setClasses] = useState<ArtClass[]>([]);
-
-  useEffect(() => {
-    getClasses()
-      .then((data) => {
-        setClasses(data);
-      })
-      .catch((error) => {
-        console.error("Error loading classes:", error);
-      });
-  }, []);
-
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-
-  const times = [
-    "09:00",
-    "10:00",
-    "11:00",
-    "12:00",
-    "13:00",
-    "14:00",
-    "15:00",
-    "16:00",
-    "17:00",
-    "18:00",
-    "19:00",
-    "20:00",
-  ];
+  const { items: classes, loading, error, retry } = useCollection(getClasses);
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const schedules = classes.flatMap(item => item.schedules ?? []);
+  const start = Math.min(9, ...schedules.map(s => Number(s.startTime.slice(0, 2))));
+  const end = Math.max(21, ...schedules.map(s => Number(s.endTime.slice(0, 2)) + (s.endTime.slice(3,5) === "00" ? 0 : 1)));
+  const times = Array.from({length: end - start}, (_, i) => String(start + i).padStart(2, "0") + ":00");
+  const visible = classes.filter(c => selectedCategory === "all" || c.category === selectedCategory);
   return (
     <div className="classes-page">
       {!hostLayout && <Navbar />}
@@ -86,7 +67,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
               className={selectedCategory === "teens" ? "active" : ""}
               onClick={() => setSelectedCategory("teens")}
             >
-              {t("Teens 12–18")}
+              {t("Teens")}
             </button>
 
             <button
@@ -105,6 +86,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
           </section>
         </section>
 
+        {loading ? <LoadState /> : error ? <LoadState retry={retry} /> : !visible.length ? <p role="status">{t("No classes available.")}</p> : <>
         <section className="schedule-section">
           <div className="schedule-heading">
             <h2>{t("Weekly Schedule")}</h2>
@@ -140,12 +122,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                     <div className="calendar-cell" key={time}></div>
                   ))}
 
-                  {classes
-                    .filter(
-                      (artClass) =>
-                        selectedCategory === "all" ||
-                        artClass.category === selectedCategory,
-                    )
+                  {visible
                     .flatMap((artClass) =>
                       artClass.schedules
                         .filter((schedule) => schedule.dayOfWeek === day)
@@ -155,8 +132,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                             key={schedule.id}
                             style={{
                               top: `${
-                                (parseInt(schedule.startTime.split(":")[0]) -
-                                  9) *
+                                (parseInt(schedule.startTime.split(":")[0]) - start) *
                                   70 +
                                 (parseInt(schedule.startTime.split(":")[1]) /
                                   60) *
@@ -200,12 +176,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
             </p>
           </div>
 
-          {classes
-            .filter(
-              (artClass) =>
-                selectedCategory === "all" ||
-                artClass.category === selectedCategory,
-            )
+          {visible
             .map((artClass) => {
               const scheduleText =
                 artClass.schedules?.length > 0
@@ -217,7 +188,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                       .join(", ")
                   : t("Schedule not available");
 
-              const firstSchedule = artClass.schedules?.[0];
+              
 
               return (
                 <div className="class-detail" key={artClass.id}>
@@ -238,15 +209,13 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
                       <strong>{artClass.teacher || t("To be announced")}</strong>
                     </p>
 
-                    {firstSchedule && (
+                    {artClass.schedules?.length > 0 && (
                       <ClassSignup
                         classId={artClass.id}
                         name={localize(artClass.name)}
-                        day={firstSchedule.dayOfWeek}
-                        time={`${firstSchedule.startTime.slice(0, 5)}–${firstSchedule.endTime.slice(0, 5)}`}
+                        schedule={scheduleText}
                         gradeGroup={classGroupLabel(artClass)}
                         schoolClass={usesGrades(artClass.category)}
-                        totalClasses={12}
                         capacity={artClass.maxStudents ?? 0}
                         registeredCount={artClass.enrolledStudents ?? 0}
                       />
@@ -256,6 +225,7 @@ function ClassesVisitor({ hostLayout }: { hostLayout: boolean }) {
               );
             })}
         </section>
+      </>}
       </main>
     </div>
   );

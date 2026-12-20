@@ -1,9 +1,11 @@
+import useCollection from "../../useCollection";
+import LoadState from "../../LoadState";
 import { useTranslation, usePostTranslation } from "../../language";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Navbar from "../components/Navbar/Navbar";
 import NewsBox from "../components/NewsBox/NewsBox";
-import { getNews, type NewsPost } from "../News/NewsLogic";
+import { getNews } from "../News/NewsLogic";
 import "./News.css";
 import NewsHost from "./NewsHost";
 
@@ -30,10 +32,8 @@ export default function NewsPage({
 function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
   const t = useTranslation();
   const localize = usePostTranslation();
-  const [news, setNews] = useState<NewsPost[]>([]);
+  const { items: news, loading, error, retry } = useCollection(getNews);
   const [currentPage, setCurrentPage] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   const NEWS_PER_PAGE = 6;
 
@@ -54,19 +54,7 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
     setCurrentPage((page) => Math.max(page - 1, 0));
   };
 
-  useEffect(() => {
-    getNews()
-      .then((data) => {
-        setNews(data);
-      })
-      .catch((error) => {
-        console.error("Error loading news:", error);
-        setError("Failed to load news.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
+
 
   const scrollToNews = (id: number) => {
     document.getElementById(`news-${id}`)?.scrollIntoView({
@@ -183,13 +171,7 @@ function NewsVisitor({ hostLayout }: { hostLayout: boolean }) {
 
         {/* News articles */}
         <section className="news-list">
-          {loading ? (
-            <p className="news-empty">{t("Loading news...")}</p>
-          ) : error ? (
-            <p className="news-empty" role="alert">
-              {t(error)}
-            </p>
-          ) : news.length === 0 ? (
+          {loading ? <LoadState /> : error ? <LoadState retry={retry} /> : news.length === 0 ? (
             <p className="news-empty">{t("No news yet.")}</p>
           ) : (
             news.map((post) => (

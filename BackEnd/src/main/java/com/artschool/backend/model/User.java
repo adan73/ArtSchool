@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "users")
 public class User {
     @Id
@@ -27,6 +28,22 @@ public class User {
     private OffsetDateTime updatedAt;
     @Column(columnDefinition = "text")
     private String avatar;
+    private Boolean emailVerified;
+    @Column(name="is_owner")
+    private Boolean owner;
+    private Boolean suspended;
+    public boolean isOwner() { return Boolean.TRUE.equals(owner); }
+    public boolean isSuspended() { return Boolean.TRUE.equals(suspended); }
+    private String resetDigest;
+    private Long resetUntil;
+    private String verifyDigest;
+    private Long verifyUntil;
+    public boolean isEmailVerified() { return Boolean.TRUE.equals(emailVerified); }
+    public void clearVerification() {
+        emailVerified = false;
+        resetDigest = verifyDigest = null;
+        resetUntil = verifyUntil = null;
+    }
     public String getAvatar() { return avatar; }
     public void setAvatar(String avatar) { this.avatar = avatar; }
 
@@ -41,6 +58,6 @@ public class User {
     public void setFirstName(String firstName) { this.firstName = firstName; }
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
-    public boolean isHost() { return host; }
+    public boolean isHost() { return host && !isSuspended(); }
     public OffsetDateTime getCreatedAt() { return createdAt; }
 }

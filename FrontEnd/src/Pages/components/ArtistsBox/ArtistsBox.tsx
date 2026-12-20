@@ -9,6 +9,7 @@ import {
 import "./ArtistsBox.css";
 
 interface ArtistsBoxProps {
+  id: number;
   fullName: string;
   profileImage: string;
   specialization: string;
@@ -17,6 +18,7 @@ interface ArtistsBoxProps {
 }
 
 export default function ArtistsBox({
+  id,
   fullName,
   profileImage,
   specialization,
@@ -32,7 +34,7 @@ export default function ArtistsBox({
   } = useArtistsBoxLogic();
 
   return (
-    <article className="Artists-box">
+    <article id={`artist-${id}`} tabIndex={-1} className="Artists-box">
 
       <div className="Artists-box-header">
         <img

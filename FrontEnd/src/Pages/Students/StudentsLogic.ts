@@ -13,7 +13,8 @@ export interface Exhibition {
   id: number;
   year: number;
   title: string;
-  pdfUrl: string;
+  pdfUrl: string | null;
+  description?: string | null;
   pageCount: number | null;
   artworks: Artwork[];
 }
@@ -24,6 +25,7 @@ export default function useStudentsLogic() {
 const [page, setPage] = useState(1);
 const [pageRequestId, setPageRequestId] = useState(0);
   const [search, setSearch] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -33,7 +35,7 @@ const [pageRequestId, setPageRequestId] = useState(0);
     async function loadExhibitions() {
       try {
         const response = await fetch("/api/exhibitions", {
-          signal: controller.signal,
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
         });
 
         if (!response.ok) {
@@ -48,7 +50,7 @@ const [pageRequestId, setPageRequestId] = useState(0);
 
         setExhibitions(sorted);
         setSelectedYear(sorted[0]?.year ?? null);
-      } catch (err) {
+      } catch {
         if (!controller.signal.aborted) {
           setError("Could not load exhibitions.");
         }
@@ -62,7 +64,7 @@ const [pageRequestId, setPageRequestId] = useState(0);
     loadExhibitions();
 
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const exhibition =
     exhibitions.find((item) => item.year === selectedYear) ?? null;
@@ -98,80 +100,19 @@ const [pageRequestId, setPageRequestId] = useState(0);
     ?.scrollIntoView({ behavior: "smooth" });
 }
 
-const [uploadYear, setUploadYear] = useState(
-  new Date().getFullYear()
-);
-const [uploadTitle, setUploadTitle] = useState("");
-const [uploadFile, setUploadFile] = useState<File | null>(null);
-const [uploading, setUploading] = useState(false);
-const [uploadMessage, setUploadMessage] = useState("");
-
-async function handleUpload(
-  event: FormEvent<HTMLFormElement>
-) {
-  event.preventDefault();
-
-  if (!uploadFile) {
-    setUploadMessage("Please select a PDF.");
-    return;
-  }
-
-  if (
-    uploadFile.type !== "application/pdf" &&
-    !uploadFile.name.toLowerCase().endsWith(".pdf")
-  ) {
-    setUploadMessage("Only PDF files are allowed.");
-    return;
-  }
-
-  const formData = new FormData();
-
-  formData.append("year", String(uploadYear));
-  formData.append("title", uploadTitle.trim());
-  formData.append("file", uploadFile);
-
-  try {
-    setUploading(true);
-    setUploadMessage("");
-
-    const response = await fetch("/api/exhibitions", {
-      method: "POST",
-      credentials: "include",
-      body: formData,
-    });
-
-    if (!response.ok) {
-      if (response.status === 401 || response.status === 403) {
-        throw new Error("Only hosts can upload exhibitions.");
-      }
-
-      if (response.status === 409) {
-        throw new Error(
-          "An exhibition already exists for this year."
-        );
-      }
-
-      throw new Error("Failed to upload exhibition PDF.");
+  function updateBook(id: number, saved?: Exhibition) {
+    const original = exhibitions.find(item => item.id === id);
+    if (original) {
+      const year = saved ? String(saved.year) : "";
+      if (artworkYear === String(original.year)) setArtworkYear(year);
+      if (editYear === String(original.year)) setEditYear(year);
     }
-
-    setUploadMessage("Exhibition PDF uploaded successfully!");
-    setUploadFile(null);
-    setUploadTitle("");
-
-    // Refresh the page data until we add a shared refresh function.
-    window.location.reload();
-  } catch (err) {
-    setUploadMessage(
-      err instanceof Error
-        ? err.message
-        : "Upload failed."
-    );
-  } finally {
-    setUploading(false);
+    setExhibitions(previous => {
+      const rest = previous.filter(item => item.id !== id);
+      return saved ? [...rest, saved].sort((a,b) => b.year - a.year) : rest;
+    });
   }
-}
 
- 
   // HOST: STUDENT ARTWORK UPLOAD
 
   const [artworkStudentName, setArtworkStudentName] = useState("");
@@ -483,18 +424,10 @@ return {
 
   // Loading and errors
   loading,
+  retry: () => { setError(""); setLoading(true); setAttempt(n => n + 1); },
   error,
 
-  // Host PDF upload
-  uploadYear,
-  setUploadYear,
-  uploadTitle,
-  setUploadTitle,
-  uploadFile,
-  setUploadFile,
-  uploading,
-  uploadMessage,
-  handleUpload,
+  updateBook,
 
    // Host student management
   managedArtworks,

@@ -1,0 +1,17 @@
+.studio-page {
+  max-width: 980px;
+  margin: auto;
+  padding: clamp(36px,6vw,88px) 6%;
+  min-height: 50vh;
+  line-height: 1.75;
+}
+.studio-page p { margin-block: 1.5em; max-width: 65ch; }
+.studio-page a { display: inline-block; color: inherit; margin-inline-end: 24px; }
+.studio-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 16px; margin: 28px 0; }
+.studio-totals div { border: 1px solid #e0dad5; border-radius: 14px; padding: 18px; background: #faf8f6; }
+.studio-totals strong { display: block; font-size: 32px; }
+.account-trigger { position: relative; }
+.decision-dot { position: absolute; inset-inline-end: 0; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: #a33c15; border: 2px solid white; }
+.footer-bottom a { color: inherit; }
+.footer .footer-bottom { flex-wrap: wrap; gap: 14px; }
+.account-area:has(.decision-dot) .account-trigger::after { content:""; position:absolute; right:0; top:6px; width:10px; height:10px; background:#a33c15; border:2px solid white; border-radius:50%; }

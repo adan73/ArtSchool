@@ -21,6 +21,7 @@ type SelectedPhoto = {
 export default function EventsHost() {
   const t = useTranslation();
   const [events, setEvents] = useState<EventsPost[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -46,11 +47,13 @@ export default function EventsHost() {
   const photosRef = useRef<SelectedPhoto[]>([]);
 
   useEffect(() => {
-    getEvents()
-      .then(setEvents)
-      .catch(() => setError("Failed to load events."))
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    getEvents(AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]))
+      .then(data=>{if(!controller.signal.aborted) setEvents(data)})
+      .catch(()=>{if(!controller.signal.aborted) setError("Failed to load events.")})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
+    return ()=>controller.abort();
+  }, [attempt]);
 
   useEffect(() => {
     if (formOpen) {
@@ -328,7 +331,7 @@ export default function EventsHost() {
 
       {error && (
         <p role="alert" className="news-host-error">
-          {t(error)}
+          {t(error)} {error === "Failed to load events." && <button type="button" onClick={()=>{setError("");setLoading(true);setAttempt(n=>n+1)}}>{t("Try again")}</button>}
         </p>
       )}
 
@@ -530,7 +533,7 @@ export default function EventsHost() {
 
         {loading && <p>{t("Loading events...")}</p>}
 
-        {!loading && events.length === 0 && (
+        {!loading && !error && events.length === 0 && (
           <p>{t("No events published yet.")}</p>
         )}
 

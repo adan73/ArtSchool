@@ -28,14 +28,14 @@ function imageUrl(path: string): string {
     return path;
   }
 
-  return `http://localhost:8080${
+  return `${
     path.startsWith("/") ? path : `/${path}`
   }`;
 }
 
-export async function getNews(): Promise<NewsPost[]> {
+export async function getNews(signal?: AbortSignal): Promise<NewsPost[]> {
   const response = await fetch(API, {
-    credentials: "include",
+    credentials: "include", signal,
   });
 
   if (!response.ok) {

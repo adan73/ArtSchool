@@ -1,0 +1,29 @@
+.load-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: 20px;
+  text-align: center;
+  color: #332d29;
+}
+.load-state button, .studio-page button {
+  border: 0;
+  border-radius: 24px;
+  padding: 11px 20px;
+  background: #181818;
+  color: white;
+  cursor: pointer;
+}
+.load-indicator {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #d9d3cd;
+  border-top-color: #211d1a;
+  animation: loading-spin .8s linear infinite;
+}
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .load-indicator { animation: none; } }

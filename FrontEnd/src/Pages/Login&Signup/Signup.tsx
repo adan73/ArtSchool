@@ -42,7 +42,7 @@ export default function Signup() {
         throw new Error(message || "Registration failed");
       }
 
-      navigate("/login");
+      navigate("/login", {state:{created:true}});
     } catch (err) {
       setError(
         err instanceof Error

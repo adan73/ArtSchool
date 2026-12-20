@@ -25,12 +25,14 @@ import java.util.Map;
 public class AuthController {
 
     private final UserRepository users;
+    private final com.artschool.backend.service.AccountMail accountMail;
 
     private final BCryptPasswordEncoder encoder =
             new BCryptPasswordEncoder();
 
     private final BrowserLogins logins;
-    public AuthController(UserRepository users, BrowserLogins logins) {
+    public AuthController(UserRepository users, BrowserLogins logins, com.artschool.backend.service.AccountMail accountMail) {
+        this.accountMail = accountMail;
         this.logins = logins;
         this.users = users;
     }
@@ -58,6 +60,8 @@ public class AuthController {
             String lastName,
             String avatar,
             java.time.OffsetDateTime createdAt,
+            boolean emailVerified,
+            boolean isOwner,
             boolean isHost
     ) {
         public static UserResponse from(User user) {
@@ -69,6 +73,8 @@ public class AuthController {
                 user.getLastName(),
                 user.getAvatar(),
                 user.getCreatedAt(),
+                user.isEmailVerified(),
+                user.isOwner(),
                 user.isHost()
             );
         }
@@ -137,6 +143,7 @@ public class AuthController {
 
         try {
             User savedUser = users.save(user);
+            accountMail.queue(savedUser.getEmail(), false);
 
             return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -177,7 +184,7 @@ public class AuthController {
             .findByEmailIgnoreCase(
                 request.email().trim()
             )
-            .filter(user ->
+            .filter(user -> !user.isSuspended() &&
                 encoder.matches(
                     request.password(),
                     user.getPasswordHash()
@@ -291,11 +298,14 @@ public class AuthController {
             user.setAvatar(image.isEmpty() ? null : image);
         }
         user.setUsername(username);
+        if (changingEmail) user.clearVerification();
         user.setEmail(email);
         user.setFirstName(first);
         user.setLastName(last);
         try {
-            return ResponseEntity.ok(UserResponse.from(users.saveAndFlush(user)));
+            var saved = users.saveAndFlush(user);
+            if (changingEmail) accountMail.queue(saved.getEmail(), false);
+            return ResponseEntity.ok(UserResponse.from(saved));
         } catch (org.springframework.dao.DataIntegrityViolationException conflict) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "That username or email is already in use."));

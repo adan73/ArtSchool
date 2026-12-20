@@ -95,7 +95,7 @@ export default function HomeHostPage({ settings, onSave, catalog, errors }: Prop
   }
 
   return (
-    <form className="home-editor" onSubmit={save}>
+    <form data-unsaved={draft !== settings} className="home-editor" onSubmit={save}>
       <h1>{t("Edit homepage")}</h1>
       <p>{t("Save before switching views. Unsaved edits will be discarded.")}</p>
       {errors.length > 0 && <p role="alert">{t("Could not load")} {errors.join(", ")}{t(". Refresh to retry.")}</p>}

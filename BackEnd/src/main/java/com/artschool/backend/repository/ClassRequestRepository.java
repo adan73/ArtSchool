@@ -8,9 +8,9 @@ import java.util.List;
 public interface ClassRequestRepository
         extends JpaRepository<ClassRequest, Long> {
 
-    List<ClassRequest> findAllByOrderByCreatedAtDesc();
+    List<ClassRequest> findByHostArchivedAtIsNullOrderByCreatedAtDesc();
 
-    List<ClassRequest> findByClassIdOrderByCreatedAtDesc(
+    List<ClassRequest> findByClassIdAndHostArchivedAtIsNullOrderByCreatedAtDesc(
         Long classId
     );
 }

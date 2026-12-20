@@ -18,6 +18,7 @@ type SelectedPhoto = {
 export default function NewsHost() {
   const t = useTranslation();
   const [news, setNews] = useState<NewsPost[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -48,11 +49,13 @@ export default function NewsHost() {
   }, [formOpen, editingId]);
 
   useEffect(() => {
-    getNews()
-      .then(setNews)
-      .catch(() => setError("Failed to load news."))
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    getNews(AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]))
+      .then(data=>{if(!controller.signal.aborted) setNews(data)})
+      .catch(()=>{if(!controller.signal.aborted) setError("Failed to load news.")})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
+    return ()=>controller.abort();
+  }, [attempt]);
 
   useEffect(() => {
     photosRef.current = photos;
@@ -294,7 +297,7 @@ export default function NewsHost() {
 
       {error && (
         <p role="alert" className="news-host-error">
-          {t(error)}
+          {t(error)} {error === "Failed to load news." && <button type="button" onClick={()=>{setError("");setLoading(true);setAttempt(n=>n+1)}}>{t("Try again")}</button>}
         </p>
       )}
 
@@ -449,7 +452,7 @@ export default function NewsHost() {
 
         {loading && <p>{t("Loading news...")}</p>}
 
-        {!loading && news.length === 0 && (
+        {!loading && !error && news.length === 0 && (
           <p>{t("No news published yet.")}</p>
         )}
 

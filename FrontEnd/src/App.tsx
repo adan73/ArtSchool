@@ -1,7 +1,9 @@
-import { LanguageProvider } from "./language";
-import Footer from "./Pages/components/Footer/Footer";
+import ManageUsers from "./Pages/Auth/ManageUsers";
+import { LanguageProvider } from "./LanguageControls";
+import GuardedLayout from "./GuardedLayout";
+import {AccountLink, HostGate, InfoPage} from "./StudioPages";
 import ProfilePage from "./Pages/Auth/ProfilePage";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Route } from "react-router-dom";
 
 import Home from "./Pages/home/HomePage";
 import ClassesPage from "./Pages/Classes/ClassesPage";
@@ -13,11 +15,14 @@ import Students from "./Pages/Students/Students";
 import Login from "./Pages/Login&Signup/Login";
 import Signup from "./Pages/Login&Signup/Signup";
 import HostLayout from "./Pages/components/Host/HostLayout";
-function App() {
-  return (
-    <LanguageProvider>
-    <BrowserRouter>
-      <Routes>
+const router = createBrowserRouter(createRoutesFromElements(
+    <Route element={<GuardedLayout/>}>
+        <Route path="/verify" element={<AccountLink reset={false}/>}/>
+        <Route path="/reset" element={<AccountLink reset/>}/>
+        <Route path="/privacy" element={<InfoPage page="privacy"/>}/>
+        <Route path="/terms" element={<InfoPage page="terms"/>}/>
+        <Route path="*" element={<InfoPage page="missing"/>}/>
+        <Route path="/host/overview" element={<HostGate dashboard/>}/>
         <Route path="/" element={<Home />} />
         <Route path="/classes" element={<ClassesPage />} />
         <Route path="/news" element={<News />} />
@@ -29,6 +34,8 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route element={<HostGate/>}>
+        <Route path="/host/users" element={<ManageUsers/>}/>
         <Route
           path="/host"
           element={
@@ -77,11 +84,10 @@ function App() {
             </HostLayout>
           }
         />
-      </Routes>
-      <Footer />
-    </BrowserRouter>
-    </LanguageProvider>
-  );
-}
+        </Route>
+    </Route>
+));
 
-export default App;
+export default function App() {
+  return <LanguageProvider><RouterProvider router={router}/></LanguageProvider>;
+}

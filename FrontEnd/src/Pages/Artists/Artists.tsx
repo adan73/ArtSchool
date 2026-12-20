@@ -1,8 +1,11 @@
+import useCollection from "../../useCollection";
+import LoadState from "../../LoadState";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "../../language";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Navbar from "../components/Navbar/Navbar";
 import ArtistsBox from "../components/ArtistsBox/ArtistsBox";
-import { getArtists, type ArtistsPost } from "./ArtistsLogic";
+import { getArtists } from "./ArtistsLogic";
 import ArtistsHost from "./ArtistsHost";
 import "./Artists.css";
 
@@ -15,18 +18,18 @@ function Artists({
   editMode = false,
   hostLayout = false,
 }: ArtistsProps) {
+  const { hash } = useLocation();
   const t = useTranslation();
-  const [artists, setArtists] = useState<ArtistsPost[]>([]);
+  const { items: artists, loading, error, retry } = useCollection(getArtists, !editMode);
+
+
 
   useEffect(() => {
-    if (editMode) return;
-
-    getArtists()
-      .then(setArtists)
-      .catch((error) => {
-        console.error("Error loading Artists:", error);
-      });
-  }, [editMode]);
+    if (editMode || !artists.some(artist => "#artist-" + artist.id === hash)) return;
+    const target = document.getElementById(hash.slice(1));
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }, [artists, hash, editMode]);
 
   if (editMode) {
     return (
@@ -47,12 +50,13 @@ function Artists({
         </section>
 
         <section className="Artists-list">
-          {artists.length === 0 ? (
+          {loading ? <LoadState /> : error ? <LoadState retry={retry} /> : artists.length === 0 ? (
             <p className="Artists-empty">{t("No artists yet.")}</p>
           ) : (
             artists.map((artist) => (
               <ArtistsBox
                 key={artist.id}
+                id={artist.id}
                 fullName={artist.fullName}
                 profileImage={artist.profileImage}
                 specialization={artist.specialization}

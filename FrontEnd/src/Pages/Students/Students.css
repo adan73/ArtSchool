@@ -112,6 +112,13 @@
   font-size: 15px;
 }
 
+/* Give two 600px pages room while keeping the gallery width unchanged. */
+@media (min-width: 1228px) {
+  .students-book {
+    margin-inline: max(-42px, calc(50% - 50vw + 24px));
+  }
+}
+
 /* PDF VIEWER */
 
 .students-book {
@@ -451,3 +458,10 @@
   padding-top: 20px;
   border-top: 1px solid;
 }
+
+.book-manager textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 13px; border: 1px solid #ddd1c7; border-radius: 9px; resize: vertical; }
+.book-manager .book-primary { background: #191919; color: white; padding: 12px 20px; border: none; border-radius: 9px; cursor: pointer; }
+.book-manager button:disabled { opacity: .55; cursor: wait; }
+.book-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; border-top: 1px solid #eee5dd; margin-top: 18px; }
+.book-row > div:first-child { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.book-row p, .students-book .book-description { margin: 8px 0 0; color: #665e58; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; max-width: 70ch; }

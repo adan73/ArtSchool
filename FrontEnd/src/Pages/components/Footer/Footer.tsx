@@ -1,4 +1,6 @@
-import { useTranslation, LanguageButton } from "../../../language";
+import { Link } from "react-router-dom";
+import { useTranslation } from "../../../language";
+import { LanguageButton } from "../../../LanguageControls";
 import "./Footer.css";
 
 export default function Footer() {
@@ -40,13 +42,13 @@ export default function Footer() {
         <div className="footer-social">
           <h3>{t("Social media")}</h3>
           <div>
-            <span role="img" aria-label={t("Instagram")} title={t("Instagram")}>
+            <a href="https://www.instagram.com/school_of_the_art_tira?cnvx=MWh1eW05OXN3czl5Ng==" target="_blank" rel="noopener noreferrer" aria-label={t("Instagram")} title={t("Instagram")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4.3" />
                 <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
               </svg>
-            </span>
+            </a>
             <span role="img" aria-label={t("Facebook")} title={t("Facebook")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" stroke="none" d="M14 22v-9h3.1l.6-3.6H14V7c0-1.1.5-1.8 1.9-1.8H18V2.1C17 2 16 1.9 15 1.9c-3.2 0-5 1.9-5 5.1v2.4H7V13h3v9z" />
@@ -57,6 +59,8 @@ export default function Footer() {
       </div>
       <div className="footer-bottom">
         <LanguageButton />
+        <Link to="/privacy">{t("Privacy")}</Link>
+        <Link to="/terms">{t("Terms")}</Link>
         <small>&copy; {new Date().getFullYear()} {t("48 Art Center. All rights reserved.")}</small>
         <button type="button" onClick={backToTop}>
           {t("Back to top")}

@@ -17,6 +17,11 @@ public class Exhibition {
     @Column(name = "title")
     private String title;
 
+    @Column(columnDefinition = "text")
+    private String description;
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
     @Column(name = "pdf_path", nullable = false)
     private String pdfPath;
 

@@ -194,7 +194,7 @@ return ResponseEntity
     public List<RequestResponse> getAllRequests(@SessionAttribute(value = "userId", required = false) Long accountId) {
         requireHost(accountId);
         return requestRepository
-            .findAllByOrderByCreatedAtDesc()
+            .findByHostArchivedAtIsNullOrderByCreatedAtDesc()
             .stream()
             .map(this::toResponse)
             .toList();
@@ -210,10 +210,28 @@ return ResponseEntity
         getClassName(classId);
 
         return requestRepository
-            .findByClassIdOrderByCreatedAtDesc(classId)
+            .findByClassIdAndHostArchivedAtIsNullOrderByCreatedAtDesc(classId)
             .stream()
             .map(this::toResponse)
             .toList();
+    }
+
+    @PatchMapping("/{classId}/requests/{requestId}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void archiveRequest(
+        @SessionAttribute(value = "userId", required = false) Long accountId,
+        @PathVariable Long classId, @PathVariable Long requestId,
+        @RequestParam String status
+    ) {
+        requireHost(accountId);
+        if (!List.of("ACCEPTED", "DECLINED").contains(status) ||
+            jdbcTemplate.update("""
+                update class_requests set host_archived_at=current_timestamp
+                where id=? and class_id=? and status=? and host_archived_at is null
+                """, requestId, classId, status) != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Refresh the request list.");
+        }
     }
 
     // HOST: Accept or decline an applicant

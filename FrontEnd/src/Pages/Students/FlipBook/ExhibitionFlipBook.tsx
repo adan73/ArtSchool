@@ -1,3 +1,4 @@
+import LoadState from "../../../LoadState";
 import { useTranslation } from "../../../language";
 
 import { forwardRef, useEffect } from "react";
@@ -63,7 +64,7 @@ export default function ExhibitionFlipBook({
   pageCount,
   currentPage,
   pageImages,
-  error,
+  error, retry,
   flipToRequestedPage,
   nextPage,
   previousPage,
@@ -84,7 +85,7 @@ useEffect(() => {
 ]);
 
   if (error) {
-    return <p role="alert">{t(error)}</p>;
+    return <LoadState retry={retry}/>;
   }
 
   if (!pageCount) {
@@ -95,13 +96,13 @@ useEffect(() => {
       <div className="flipbook-stage">
         <HTMLFlipBook
           ref={bookRef}
-          width={400}
-          height={400}
+          width={600}
+          height={600}
           size="stretch"
           minWidth={220}
-          maxWidth={400}
+          maxWidth={600}
           minHeight={220}
-          maxHeight={400}
+          maxHeight={600}
           drawShadow={true}
           flippingTime={850}
           usePortrait={true}
@@ -154,9 +155,6 @@ useEffect(() => {
 
       <div className="flipbook-footer">
         <p>{t("Click or drag a page corner to turn the page.")}</p>
-        <a href={pdfUrl} target="_blank" rel="noreferrer">
-          {t("Open original PDF ↗")}
-        </a>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import { useTranslation } from "../../language";
+import LoadState from "../../LoadState";
+import { useTranslation, usePostTranslation } from "../../language";
 import ExhibitionFlipBook from "./FlipBook/ExhibitionFlipBook";
 import Navbar from "../components/Navbar/Navbar";
 import useStudentsLogic from "./StudentsLogic";
@@ -20,6 +21,7 @@ export default function Students({
 
 function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
   const t = useTranslation();
+  const localize = usePostTranslation();
   const {
     exhibitions,
     exhibition,
@@ -31,7 +33,7 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
     search,
     setSearch,
     filteredArtworks,
-    loading,
+    loading, retry,
     error,
   } = useStudentsLogic();
   return (
@@ -59,11 +61,7 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
             <h2>{t("Exhibitions by Year")}</h2>
           </div>
 
-          {loading ? (
-            <p>{t("Loading exhibitions...")}</p>
-          ) : error ? (
-            <p role="alert">{t(error)}</p>
-          ) : exhibitions.length === 0 ? (
+          {loading ? <LoadState /> : error ? <LoadState retry={retry} /> : exhibitions.length === 0 ? (
             <div className="students-empty">
               <p>{t("No exhibitions have been uploaded yet.")}</p>
             </div>
@@ -89,25 +87,26 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
             {/* PDF VIEWER */}
 
             {/* FLIPBOOK VIEWER */}
-            <section id="student-book" className="students-book">
+            {exhibition.pdfUrl && <section id="student-book" className="students-book">
               <div className="students-book-header">
                 <div>
                   <p className="students-eyebrow">{t("Exhibition Catalog")}</p>
 
                   <h2>
-                    {exhibition.title} · {exhibition.year}
+                    {localize(exhibition.title)} · {exhibition.year}
                   </h2>
+                  {exhibition.description && <p className="book-description" dir="auto">{localize(exhibition.description)}</p>}
                 </div>
               </div>
 
-             <ExhibitionFlipBook
-  key={exhibition.id}
-  pdfUrl={exhibition.pdfUrl}
-  title={exhibition.title}
-  requestedPage={page}
-  pageRequestId={pageRequestId}
-/>
-            </section>
+              <ExhibitionFlipBook
+                key={exhibition.id + ":" + exhibition.pdfUrl}
+                pdfUrl={exhibition.pdfUrl}
+                title={localize(exhibition.title)}
+                requestedPage={page}
+                pageRequestId={pageRequestId}
+              />
+            </section>}
 
             {/* STUDENT ARTWORK GALLERY */}
             <section
@@ -120,7 +119,7 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
 
                   <h2 id="student-gallery-title">{t("Student Gallery")}</h2>
 
-                  <p>{t("Paintings from")} {exhibition.title}</p>
+                  <p>{t("Paintings from")} {localize(exhibition.title)}</p>
                 </div>
 
                 <input
@@ -158,11 +157,11 @@ function StudentsVisitor({ hostLayout }: { hostLayout: boolean }) {
                         <p>
                           {artwork.title || t("Artwork")}
 
-                          {artwork.pdfPage !== null &&
+                          {exhibition.pdfUrl && artwork.pdfPage !== null &&
                             ` · ${t("Catalog page")} ${artwork.pdfPage}`}
                         </p>
 
-                        {artwork.pdfPage !== null && (
+                        {exhibition.pdfUrl && artwork.pdfPage !== null && (
                           <button
                             type="button"
                             onClick={() => goToPage(artwork.pdfPage!)}

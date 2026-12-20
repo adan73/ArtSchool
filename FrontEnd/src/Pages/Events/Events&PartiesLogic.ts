@@ -26,9 +26,9 @@ interface EventsResponse {
   images: EventsImageResponse[];
 }
 
-export async function getEvents(): Promise<EventsPost[]> {
+export async function getEvents(signal?: AbortSignal): Promise<EventsPost[]> {
   const response = await fetch("/api/events", {
-    credentials: "include",
+    credentials: "include", signal,
   });
 
   if (!response.ok) {
@@ -50,7 +50,7 @@ export async function getEvents(): Promise<EventsPost[]> {
       .map((image) =>
         image.imageUrl.startsWith("http")
           ? image.imageUrl
-          : `http://localhost:8080${
+          : `${
               image.imageUrl.startsWith("/") ? "" : "/"
             }${image.imageUrl}`
       ),

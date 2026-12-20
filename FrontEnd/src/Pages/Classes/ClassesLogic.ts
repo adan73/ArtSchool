@@ -60,8 +60,8 @@ async function request<T>(
 }
 
 // GET - Load all classes
-export const getClasses = () =>
-  request<ArtClass[]>(API);
+export const getClasses = (signal?: AbortSignal) =>
+  request<ArtClass[]>(API, { signal });
 
 // POST - Create a new class
 export const addClass = (data: ClassInput) =>

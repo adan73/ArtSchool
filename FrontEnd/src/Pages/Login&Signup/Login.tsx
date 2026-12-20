@@ -1,14 +1,18 @@
+import { useContext } from "react";
+import { SiteContext } from "../../siteAccess";
 import { useTranslation } from "../../language";
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../Auth/AuthPage.css";
 
 export default function Login() {
   const t = useTranslation();
+  const {access} = useContext(SiteContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const {state} = useLocation();
+  const [message, setMessage] = useState(state?.created ? "Check your inbox to verify your email." : "");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -90,9 +94,10 @@ if (user.isHost) {
           </button>
         </form>
 
-        <p className="auth-footer">
+        <p className="auth-footer"><Link to="/reset">{t("Forgot password?")}</Link></p>
+        {access?.maintenance === false && <p className="auth-footer">
           {t("Don't have an account?")} <Link to="/signup">{t("Sign Up")}</Link>
-        </p>
+        </p>}
       </div>
     </main>
   );

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation, usePostTranslation } from "../../../language";
 
 import "./ArtistsLine.css";
@@ -5,9 +6,10 @@ import type { Artist } from "../../home/HomeLogic";
 
 interface ArtistsLineProps {
   artists: Artist[];
+  hostLayout: boolean;
 }
 
-function ArtistsLine({ artists }: ArtistsLineProps) {
+function ArtistsLine({ artists, hostLayout }: ArtistsLineProps) {
   const t = useTranslation();
   const localize = usePostTranslation();
   return (
@@ -33,7 +35,9 @@ function ArtistsLine({ artists }: ArtistsLineProps) {
               })[0];
 
             return (
-              <div
+              <Link
+                to={`${hostLayout ? "/host/artists" : "/artists"}#artist-${artist.id}`}
+                aria-label={artist.fullName}
                 className="artist-profile-box"
                 key={artist.id}
               >
@@ -61,7 +65,7 @@ function ArtistsLine({ artists }: ArtistsLineProps) {
                     <p>{localize(latestArtwork.artName)}</p>
                   </div>
                 )}
-              </div>
+              </Link>
             );
           })}
         </div>

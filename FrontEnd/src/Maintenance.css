@@ -1,0 +1,51 @@
+.opening {
+  box-sizing: border-box;
+  min-height: 100svh;
+  background: #f5f2ef;
+  color: #201e1b;
+  padding: 24px max(6%, (100% - 1200px)/2);
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+.opening header, .opening footer, .opening address, .maintenance-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.opening header img { width: 76px; height: 76px; object-fit: contain; }
+.opening .language-switch {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
+  border-radius: 32px; background: transparent; color: inherit;
+  font: 600 16px Arial,sans-serif; cursor: pointer; border: 1px solid #b8ada4;
+}
+.opening section {
+  flex: 1; display: grid; align-items: center;
+  grid-template-columns: 1.1fr 1fr; gap: 5vw; padding-block: 44px;
+}
+.opening-art {
+  background: url("./assets/painting.jpg") center/cover;
+  width: 100%; aspect-ratio: 1.12; border-radius: 50% 50% 8px 8px;
+}
+.opening .opening-label { font-size: 16px; color: #98451e; font-weight: bold; }
+.opening h1 { font: 500 clamp(48px,6vw,88px)/1.15 Georgia,serif; margin: 14px 0 22px; }
+.opening h1 span { color: #bc622f; }
+.opening p { font-size: 18px; line-height: 1.65; max-width: 46ch; }
+.opening address { justify-content: flex-start; margin-top: 28px; font-style: normal; }
+.opening a { color: inherit; text-underline-offset: 5px; }
+.opening a:hover { color: #98451e; }
+.opening footer { background: transparent; color: inherit; border-top: 1px solid #d8cfc8; padding: 22px 0 4px; font-size: 15px; }
+.opening .opening-error { font-size: 14px; padding-top: 14px; }
+.maintenance-panel { padding: 20px; margin-block: 24px; border: 1px solid #d9c9bb; background: #faf6f1; border-radius: 14px; }
+.maintenance-panel h2 { font-size: 20px; margin: 0; }
+.studio-page .maintenance-panel p { margin: 4px 0 0; }
+.maintenance-panel button:disabled { opacity: .6; cursor: wait; }
+@media(max-width:760px){
+  .opening section { grid-template-columns: minmax(0,1fr); gap: 32px; padding-block: 32px; }
+  .opening-art { aspect-ratio: 2.2; border-radius: 80px 8px 8px; }
+  .opening p { font-size: 16px; }
+  .opening header img { width: 60px; height: 60px; }
+  .opening address { flex-direction: column; align-items: flex-start; }
+}

@@ -6,11 +6,9 @@ import "./ClassSignup.css";
 interface ClassSignupProps {
   classId: number;
   name: string;
-  day: string;
-  time: string;
+  schedule: string;
   gradeGroup: string;
   schoolClass: boolean;
-  totalClasses?: number;
   description?: string;
   capacity: number;
   registeredCount: number;
@@ -19,11 +17,9 @@ interface ClassSignupProps {
 export default function ClassSignup({
   classId,
   name,
-  day,
-  time,
+  schedule,
   gradeGroup,
   schoolClass,
-  totalClasses = 12,
   description,
   capacity,
   registeredCount,
@@ -161,9 +157,7 @@ export default function ClassSignup({
                   <h2 id="signup-title">{name}</h2>
 
                   <div className="signup-tags">
-                    <span>{t(day)}</span>
-
-                    <span>{time}</span>
+                    <span style={{whiteSpace:"normal"}}>{schedule}</span>
 
                     <span>{t(gradeGroup)}</span>
                   </div>
@@ -171,20 +165,6 @@ export default function ClassSignup({
                   {description && (
                     <p className="signup-description">{description}</p>
                   )}
-                </div>
-
-                {/* COURSE DETAILS */}
-
-                <div className="signup-class-details">
-                  <div className="signup-detail">
-                    <strong>{totalClasses}</strong>
-                    <span>{t("Classes")}</span>
-                  </div>
-
-                  <div className="signup-detail">
-                    <strong>{time}</strong>
-                    <span>{t("Class time")}</span>
-                  </div>
                 </div>
 
                 {/* FORM */}

@@ -17,6 +17,9 @@ public class ClassRequest {
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
+    @Column(name = "host_archived_at")
+    private LocalDateTime hostArchivedAt;
+
     private Integer age;
 
     private Integer grade;

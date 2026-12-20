@@ -38,6 +38,28 @@ class ClassRosterTests {
         db.update("insert into class_students(user_id,class_id) values(52,11)");
     }
 
+    @Autowired com.artschool.backend.controller.ClassRequestController requests;
+
+    @Test
+    void archivingAnswersKeepsStudentsAndPendingRequests() {
+        db.update("""
+            insert into class_requests(id,class_id,full_name,age,phone,email,status,created_at) values
+            (901,11,'Sam',12,'123','sam@test.org','DECLINED',current_timestamp),
+            (902,11,'Lee',12,'123','lee@test.org','ACCEPTED',current_timestamp),
+            (903,11,'Max',12,'123','max@test.org','PENDING',current_timestamp)
+            """);
+        db.update("update classes set enrolled_students=2 where id=11");
+        assertThrows(ResponseStatusException.class, () -> requests.archiveRequest(52L,11L,901L,"DECLINED"));
+        assertThrows(ResponseStatusException.class, () -> requests.archiveRequest(51L,11L,903L,"PENDING"));
+        requests.archiveRequest(51L,11L,901L,"DECLINED");
+        requests.archiveRequest(51L,11L,902L,"ACCEPTED");
+        assertEquals(1,requests.getAllRequests(51L).size());
+        assertEquals(1,requests.getClassRequests(51L,11L).size());
+        assertEquals(3,db.queryForObject("select count(*) from class_requests where class_id=11",Integer.class));
+        assertEquals(2,roster.list(host,11).size());
+        assertEquals(2,count(11));
+    }
+
     @Autowired ClassGradeMigration grades;
     @Autowired com.artschool.backend.repository.ArtClassRepository classes;
 

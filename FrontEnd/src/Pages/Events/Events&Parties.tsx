@@ -1,12 +1,13 @@
+import useCollection from "../../useCollection";
+import LoadState from "../../LoadState";
 import { useTranslation } from "../../language";
 
-import { useEffect, useState } from "react";
+
 import Navbar from "../components/Navbar/Navbar";
 import NewsBox from "../components/NewsBox/NewsBox";
 
 import {
-  getEvents,
-  type EventsPost,
+  getEvents
 } from "./Events&PartiesLogic";
 
 import EventsHost from "./EventsHost";
@@ -38,16 +39,9 @@ function EventsVisitor({
   hostLayout: boolean;
 }) {
   const t = useTranslation();
-  const [events, setEvents] = useState<EventsPost[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { items: events, loading, error, retry } = useCollection(getEvents);
 
-  useEffect(() => {
-    getEvents()
-      .then(setEvents)
-      .catch(() => setError("Failed to load events."))
-      .finally(() => setLoading(false));
-  }, []);
+
 
   return (
     <div className="events-page">
@@ -63,15 +57,7 @@ function EventsVisitor({
         </section>
 
         <section className="events-list">
-          {loading ? (
-            <p className="events-empty">
-              {t("Loading events...")}
-            </p>
-          ) : error ? (
-            <p className="events-empty" role="alert">
-              {t(error)}
-            </p>
-          ) : events.length === 0 ? (
+          {loading ? <LoadState /> : error ? <LoadState retry={retry} /> : events.length === 0 ? (
             <p className="events-empty">
               {t("No events yet.")}
             </p>

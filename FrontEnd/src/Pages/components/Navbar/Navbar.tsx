@@ -1,4 +1,6 @@
-import { useTranslation, LanguageButton } from "../../../language";
+import DecisionNotice from "./DecisionNotice";
+import { useTranslation } from "../../../language";
+import { LanguageButton } from "../../../LanguageControls";
 import {
   NavLink,
   Link,
@@ -90,6 +92,7 @@ function Navbar() {
   const initials = user?.username.trim().slice(0, 2).toUpperCase() || "";
 
   async function handleLogout() {
+    if (document.querySelector('[data-unsaved="true"]') && !window.confirm(t("Discard unsaved changes?"))) return;
     try {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
@@ -183,8 +186,8 @@ function Navbar() {
             </button>
 
             {/* Dropdown */}
-            {accountOpen && (
-              <div className="account-dropdown" role="menu">
+            <div className="account-dropdown" role="menu" hidden={!accountOpen} style={accountOpen ? undefined : {display:"none"}}>
+                {user && <DecisionNotice key={user.id} userId={user.id} open={accountOpen} close={closeMenus} />}
                 {user ? (
                   <>
                     <span className="account-greeting">
@@ -215,13 +218,8 @@ function Navbar() {
                   </>
                 )}
               </div>
-            )}
           </div>
-
-          {/* Mobile menu */}
-          <button
-            type="button"
-            className="hamburger"
+          <button type="button" className="hamburger"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={t("Toggle navigation")}
             aria-expanded={menuOpen}

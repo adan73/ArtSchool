@@ -41,6 +41,7 @@ const emptyArtwork: ArtworkForm = {
 export default function ArtistsHost() {
   const t = useTranslation();
   const [artists, setArtists] = useState<ArtistsPost[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -88,10 +89,13 @@ useEffect(() => {
   }
 }, [artworkArtistId, editingArtworkId]);
   useEffect(() => {
-    refresh()
-      .catch(() => setError("Failed to load artists."))
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    getArtists(AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]))
+      .then(data=>{if(!controller.signal.aborted) setArtists(data)})
+      .catch(()=>{if(!controller.signal.aborted) setError("Failed to load artists.")})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
+    return ()=>controller.abort();
+  }, [attempt]);
 
   useEffect(() => {
     return () => {
@@ -401,7 +405,7 @@ useEffect(() => {
 
       {error && (
         <p className="artists-host-error" role="alert">
-          {t(error)}
+          {t(error)} {error === "Failed to load artists." && <button type="button" onClick={()=>{setError("");setLoading(true);setAttempt(n=>n+1)}}>{t("Try again")}</button>}
         </p>
       )}
 
@@ -652,7 +656,7 @@ useEffect(() => {
 
         {loading && <p>{t("Loading artists...")}</p>}
 
-        {!loading && artists.length === 0 && (
+        {!loading && !error && artists.length === 0 && (
           <p>{t("No artists published yet.")}</p>
         )}
 

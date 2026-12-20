@@ -1,23 +1,73 @@
-@keyframes page-enter {
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+
+@keyframes page-lift {
   from { opacity: 0; translate: 0 12px; }
-  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes page-glide {
+  from { opacity: 0; translate: var(--entry-x, -14px) 0; }
+}
+
+@keyframes page-focus {
+  from { opacity: 0; scale: .975; }
+}
+
+@keyframes page-uncover {
+  from { opacity: .25; clip-path: inset(0 0 18% 0); }
+  to { opacity: 1; clip-path: inset(0); }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-enter-wait]:not(:focus-within) { opacity: 0; }
 
+  /* Short fades keep forms and management controls in place. */
   [data-enter] {
-    animation: page-enter 420ms cubic-bezier(.22, .75, .25, 1) backwards;
+    --entry-delay: 0ms;
+    animation: page-fade 220ms ease-out backwards;
+    animation-delay: var(--entry-delay, 0ms);
+  }
+  [data-enter="1"] { --entry-delay: 40ms; }
+  [data-enter="2"] { --entry-delay: 80ms; }
+  [data-enter="3"] { --entry-delay: 120ms; }
+  [data-enter]:dir(rtl) { --entry-x: 14px; }
+
+  :is(.home-slider, .students-card, .auth-card, .signup-success, .opening-art)[data-enter] {
+    animation-name: page-focus;
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.2,.75,.3,1);
   }
 
-  [data-enter="1"] { animation-delay: 45ms; }
-  [data-enter="2"] { animation-delay: 90ms; }
-  [data-enter="3"] { animation-delay: 135ms; }
+  :is(.classes-box, .home-news-section, .events-section, .store-preview,
+      .events-header, .class-detail, .students-intro, .opening-copy)[data-enter],
+  .events-list .news-box[data-enter] {
+    animation-name: page-lift;
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(.22,.75,.25,1);
+  }
 
-  /* Immediately show focused controls and avoid moving an open dialog. */
+  :is(.artists-section, .Artists-header, .schedule-heading, .class-details-heading,
+      .students-gallery-header, .pf-identity, .news-header)[data-enter] {
+    animation-name: page-glide;
+    animation-duration: 360ms;
+  }
+
+  .Artists-box[data-enter] {
+    animation-name: page-uncover;
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(.22,.75,.25,1);
+  }
+
+  .news-list .news-box[data-enter] {
+    animation-duration: 380ms;
+  }
+
+  /* Focus and open dialogs take priority over every entrance style. */
   [data-enter="done"],
+  [data-enter]:focus-within,
   [data-enter]:has([role="dialog"], [role="alertdialog"]) {
-    animation: none;
+    animation: none !important;
   }
 }
 

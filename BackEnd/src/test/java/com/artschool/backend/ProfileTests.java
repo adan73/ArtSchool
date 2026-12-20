@@ -14,7 +14,7 @@ class ProfileTests {
     @Test
     void updateRequiresSessionAndProtectsLoginEmail() {
         UserRepository users = mock(UserRepository.class);
-        AuthController auth = new AuthController(users, mock(com.artschool.backend.service.BrowserLogins.class));
+        AuthController auth = new AuthController(users, mock(com.artschool.backend.service.BrowserLogins.class), mock(com.artschool.backend.service.AccountMail.class));
         User user = new User();
         user.setUsername("old");
         user.setEmail("old@example.org");

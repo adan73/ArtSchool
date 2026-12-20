@@ -20,6 +20,8 @@
 }
 
 .artist-profile-box {
+  color: inherit;
+  text-decoration: none;
   position: relative;
   text-align: center;
 }

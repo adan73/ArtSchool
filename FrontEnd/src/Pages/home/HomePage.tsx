@@ -1,3 +1,4 @@
+import LoadState from "../../LoadState";
 import { useTranslation, usePostTranslation } from "../../language";
 import HomeHostPage from "./HomeHostPage";
 import Navbar from "../components/Navbar/Navbar";
@@ -24,17 +25,17 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     latestNews,
     latestEvent,
     shopProducts,
-    loading,
+    loading, pending, retry,
     settings, setSettings, catalog, errors,
   } = useHomeLogic();
 
   const featuredImage = settings.classImage || featuredArtwork?.artImage || classImage;
   const shopFailed = errors.includes("shop");
   const show = (key: string) => !settings.hidden.includes(key);
-  if (loading && !editMode) return <>{!hostLayout && <Navbar />}<main className="homepage" aria-busy="true" /></>;
+  if (pending.includes("home") && !editMode) return <>{!hostLayout && <Navbar />}<main className="homepage"><LoadState /></main></>;
   if (editMode) {
-    if (loading) return <main className="homepage" aria-busy="true" />;
-    if (errors.includes("home")) return <p role="alert">{t("Could not load homepage settings. Refresh to retry.")}</p>;
+    if (loading) return <main className="homepage"><LoadState /></main>;
+    if (errors.length) return <LoadState retry={retry} />;
     return <HomeHostPage settings={settings} onSave={setSettings} catalog={catalog} errors={errors} />;
   }
 
@@ -42,6 +43,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     <div className="homepage">
       {!hostLayout && <Navbar />}
       <main className="home">
+        {errors.includes("home") && <LoadState retry={retry} />}
         {show("banner") && settings.announcement && <p className="home-announcement">{localize(settings.announcement)}</p>}
         {show("slider") && settings.slides.length > 0 && <HomeSlider slides={settings.slides} />}
 
@@ -93,12 +95,12 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
           )}
         </section>}
 
-        {show("artists") && <ArtistsLine artists={artists} />}
+        {show("artists") && (pending.includes("Artists") ? <LoadState /> : errors.includes("Artists") ? <LoadState label={t("Artists")} retry={retry} /> : <ArtistsLine artists={artists} hostLayout={hostLayout} />)}
 
         {show("news") && <section className="home-news-section">
           <h2 className="home-news-title">{latestNews && settings.news === latestNews.id ? t("Featured News") : t("Latest News")}</h2>
 
-          {latestNews ? (
+          {errors.includes("news") ? <LoadState retry={retry} /> : latestNews ? (
             <div className="home-news-card">
               {latestNews.images?.[0]?.imageUrl && (
                 <img
@@ -119,7 +121,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
               </div>
             </div>
           ) : (
-            <p>{loading ? t("Loading news...") : t("No news available yet.")}</p>
+            <p>{pending.includes("news") ? t("Loading news...") : t("No news available yet.")}</p>
           )}
         </section>}
 
@@ -128,14 +130,14 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
           <h2 className="events-title">{t("Events for everyone")}</h2>
 
           <div className="events-info">
-            {latestEvent ? (
+            {errors.includes("events") ? <LoadState retry={retry} /> : latestEvent ? (
               <>
                 <h3>{localize(latestEvent.title)}</h3>
                 <p>{localize(latestEvent.details)}</p>
               </>
             ) : (
               <p>
-                {loading
+                {pending.includes("events")
                   ? t("Loading events...")
                   : t("No upcoming events to display.")}
               </p>
@@ -151,10 +153,10 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
         {show("shop") && <section className="store-preview">
           <h2>{t("Visit Our Art Store")}</h2>
 
-          {loading ? (
+          {pending.includes("shop") ? (
             <p>{t("Loading shop products...")}</p>
           ) : shopFailed ? (
-            <p>{t("Unable to load shop products.")}</p>
+            <LoadState retry={retry} />
           ) : shopProducts.length > 0 ? (
             <div className="store-preview-grid">
               {shopProducts.map((product) => (

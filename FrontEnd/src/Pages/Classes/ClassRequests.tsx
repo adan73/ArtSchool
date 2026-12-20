@@ -27,6 +27,7 @@ interface ClassRequestsProps {
 export default function ClassRequests({ onBack }: ClassRequestsProps) {
   const t = useTranslation();
   const [requests, setRequests] = useState<ClassRequest[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -42,7 +43,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
     async function loadRequests() {
       try {
         const response = await fetch("/api/classes/requests", {
-          credentials: "include",
+          credentials: "include", signal:AbortSignal.timeout(15000),
         });
 
         if (!response.ok) {
@@ -54,11 +55,9 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
         if (active) {
           setRequests(data);
         }
-      } catch (err) {
+      } catch {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "Could not load requests.",
-          );
+          setError("Failed to load registration requests.");
         }
       } finally {
         if (active) {
@@ -72,7 +71,7 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const pendingCount = requests.filter(
     (request) => request.status === "PENDING",
@@ -160,6 +159,30 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
       setError(
         err instanceof Error ? err.message : "Could not update request.",
       );
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function archiveRequest(request: ClassRequest) {
+    if (busyId !== null) return;
+    if (request.status === "PENDING") return;
+    const warning = t("Remove this answered request from the host list? Enrollment will stay the same.");
+    if (!window.confirm(warning + "\n\n" + request.fullName + " - " + request.className)) return;
+
+    setBusyId(request.id);
+    setError("");
+    const base = "/api/classes/" + request.classId;
+    const url = base + "/requests/" + request.id + "/archive?status=" + request.status;
+    try {
+      const response = await fetch(url, {
+        method: "PATCH", credentials: "include", signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error();
+      setRequests(items => items.filter(item => item.id !== request.id));
+      setSelected(current => current?.id === request.id ? null : current);
+    } catch {
+      window.alert(t("Could not archive the request. Refresh the list and try again."));
     } finally {
       setBusyId(null);
     }
@@ -255,13 +278,13 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
 
         {error && (
           <p className="class-requests-error" role="alert">
-            {t(error)}
+            {t(error)} {error==="Failed to load registration requests." && <button type="button" onClick={()=>{setLoading(true);setError("");setAttempt(n=>n+1)}}>{t("Try again")}</button>}
           </p>
         )}
 
         {loading ? (
           <div className="class-requests-empty">{t("Loading requests...")}</div>
-        ) : filteredRequests.length === 0 ? (
+        ) : error && requests.length === 0 ? null : filteredRequests.length === 0 ? (
           <div className="class-requests-empty">
             <div className="class-requests-empty-icon">✉</div>
             <h3>{t("No requests found")}</h3>
@@ -459,6 +482,17 @@ export default function ClassRequests({ onBack }: ClassRequestsProps) {
                 <strong>{t("Declined Request")}</strong>
                 <p>{selected.declineReason}</p>
               </div>
+            )}
+
+            {selected.status !== "PENDING" && (
+              <button
+                type="button"
+                className="class-request-decline-btn"
+                disabled={busyId !== null}
+                onClick={() => archiveRequest(selected)}
+              >
+                {t("Remove from list")}
+              </button>
             )}
 
             <button
