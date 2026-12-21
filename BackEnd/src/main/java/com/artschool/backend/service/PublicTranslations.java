@@ -62,7 +62,6 @@ public class PublicTranslations {
 
     @Scheduled(fixedDelayString = "${artschool.translation.interval:15000}", initialDelay = 3000)
     public void refresh() {
-        if (!google.enabled()) return;
         try {
             var digest = MessageDigest.getInstance("SHA-256");
             Map<String,String> pending = new LinkedHashMap<>();
@@ -72,7 +71,7 @@ public class PublicTranslations {
             for (var saved : cache.findAllById(pending.keySet()))
                 ready.put(pending.remove(saved.getFingerprint()), saved.getTranslated());
             current = Map.copyOf(ready);
-            if (pending.isEmpty() || System.currentTimeMillis() < retryAt) return;
+            if (pending.isEmpty() || !google.enabled() || System.currentTimeMillis() < retryAt) return;
 
             // Bound each request. Large articles are split at Unicode code point boundaries.
             List<String> batch = new ArrayList<>();
@@ -112,7 +111,7 @@ public class PublicTranslations {
         } catch (Exception ex) {
             retryAt = System.currentTimeMillis() + 300000;
             log.warn("Translation unavailable ({}). Check credentials, API access and database.",
-                    ex instanceof IllegalStateException ? ex.getMessage() : ex.getClass().getSimpleName());
+                    ex instanceof GoogleTranslator.TranslationFailure ? ex.getMessage() : ex.getClass().getSimpleName());
         }
     }
 }

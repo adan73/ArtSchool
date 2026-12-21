@@ -34,6 +34,30 @@ class TranslationTests {
         assertEquals("ar-Second", translations.snapshot().get("Second"));
     }
 
+    @Test void publicContentAndCachedTranslationsSurviveMissingCredentials() throws Exception {
+        db.update("insert into news(title,details,created_at) values ('News title','News story',current_timestamp)");
+        db.update("insert into events(title,details,event_date) values ('Open studio','Event details',current_date)");
+        db.update("insert into classes(name,description,max_students,enrolled_students) values ('Painting','Class description',10,0)");
+        db.update("insert into home_settings(id,content) values (1,?)", """
+                {"heading":"Find a class4","description":"Homepage description4","explore":"Explore classes4",
+                 "signup":"Join now","announcement":"Welcome","hidden":[],"artists":[],"products":[],
+                 "slides":[{"title":"Workshop","description":"Slide text","buttonText":"View workshop","link":"/classes"}]}
+                """);
+        when(google.enabled()).thenReturn(true);
+        when(google.translate(anyList())).thenAnswer(call ->
+                call.<List<String>>getArgument(0).stream().map(s -> "ar-" + s).toList());
+        translations.refresh();
+        var expected = List.of("News title","News story","Open studio","Event details","Painting","Class description",
+                "Find a class4","Homepage description4","Explore classes4","Join now","Welcome","Workshop","Slide text","View workshop");
+        for (String text : expected) assertEquals("ar-" + text, translations.snapshot().get(text), text);
+        when(google.enabled()).thenReturn(false);
+        db.update("update news set title='Untranslated' where title='News title'");
+        translations.refresh();
+        assertFalse(translations.snapshot().containsKey("News title"));
+        assertEquals("ar-News story", translations.snapshot().get("News story"));
+        verify(google,times(1)).translate(anyList());
+    }
+
     @Test void liveSample() throws Exception {
         org.junit.jupiter.api.Assumptions.assumeTrue(Boolean.getBoolean("testGoogle"));
         var client = new GoogleTranslator(new tools.jackson.databind.ObjectMapper());
