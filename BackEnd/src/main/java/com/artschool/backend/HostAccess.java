@@ -12,6 +12,17 @@ import org.springframework.web.servlet.config.annotation.*;
 
 @Configuration
 public class HostAccess implements WebMvcConfigurer, HandlerInterceptor {
+    public static final String LOCAL = "http://localhost:5173";
+    public static final String PRODUCTION = "https://artsstudio48.vercel.app";
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+                .allowedOrigins(LOCAL, PRODUCTION)
+                .allowedMethods("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                .allowCredentials(true);
+    }
+
     private static final Set<Class<?>> EDITORS = Set.of(ArtClassController.class,
             ArtistsController.class, NewsController.class, EventsController.class);
     private final UserRepository users;

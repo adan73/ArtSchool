@@ -1,6 +1,8 @@
 
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.ArtClass;
 import com.artschool.backend.model.ClassSchedule;
 import com.artschool.backend.repository.ArtClassRepository;
@@ -13,7 +15,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 @RestController
 @RequestMapping("/api/classes")
 public class ArtClassController {

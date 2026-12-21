@@ -1,5 +1,6 @@
 package com.artschool.backend.service;
 
+import com.artschool.backend.HostAccess;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,14 @@ public class BrowserLoginFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws IOException, ServletException {
+        response.setHeader("Cache-Control", "private, no-store");
+        // Browser writes must originate from a trusted UI, including multipart forms and login.
+        String origin = request.getHeader("Origin");
+        if (!"GET".equals(request.getMethod()) && !"HEAD".equals(request.getMethod())
+                && !HostAccess.LOCAL.equals(origin) && !HostAccess.PRODUCTION.equals(origin)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         Long id = logins.lookup(request, response);
         HttpSession session = request.getSession(false);
         if (session != null && !java.util.Objects.equals(id, session.getAttribute("userId"))) {

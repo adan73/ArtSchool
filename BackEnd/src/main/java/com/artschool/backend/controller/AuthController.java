@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.User;
 import com.artschool.backend.repository.UserRepository;
 
@@ -18,10 +20,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
-)
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 public class AuthController {
 
     private final UserRepository users;

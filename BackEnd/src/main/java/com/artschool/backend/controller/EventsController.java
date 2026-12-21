@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.Events;
 import com.artschool.backend.model.EventsImage;
 import com.artschool.backend.repository.EventsRepository;
@@ -25,10 +27,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/events")
-@CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
-)
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 public class EventsController {
 
     private final EventsRepository eventsRepository;

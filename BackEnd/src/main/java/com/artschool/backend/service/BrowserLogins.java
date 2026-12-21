@@ -1,6 +1,7 @@
 package com.artschool.backend.service;
 
 import jakarta.servlet.http.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,13 @@ public class BrowserLogins {
     private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate db;
 
-    public BrowserLogins(JdbcTemplate db) { this.db = db; }
+    private final boolean secureCookies;
+
+    public BrowserLogins(JdbcTemplate db,
+            @Value("${server.servlet.session.cookie.secure:false}") boolean secureCookies) {
+        this.db = db;
+        this.secureCookies = secureCookies;
+    }
 
     private String hash(String token) {
         try {
@@ -34,7 +41,7 @@ public class BrowserLogins {
         Cookie value = new Cookie(NAME, token);
         value.setPath(request.getContextPath() + "/api");
         value.setHttpOnly(true);
-        value.setSecure(request.isSecure());
+        value.setSecure(secureCookies || request.isSecure());
         value.setAttribute("SameSite", "Lax");
         value.setMaxAge(token.isEmpty() ? 0 : (int) LIFETIME.toSeconds());
         response.addCookie(value);

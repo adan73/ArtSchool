@@ -22,7 +22,7 @@ public class AccountMail {
     private final SecureRandom random = new SecureRandom();
 
     public AccountMail(JavaMailSender mail, JdbcTemplate db,
-            @Value("${artschool.public-url:http://localhost:5173}") String origin,
+            @Value("${artschool.public-url}") String origin,
             @Value("${artschool.mail.from}") String from) {
         this.db = db;
         this.mail = mail;

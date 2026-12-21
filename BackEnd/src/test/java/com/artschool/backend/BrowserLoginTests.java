@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 @SpringBootTest
 @Transactional
@@ -19,6 +20,51 @@ class BrowserLoginTests {
     @Autowired AuthController auth;
     @Autowired BrowserLoginFilter filter;
     @Autowired JdbcTemplate db;
+
+    @Autowired org.springframework.web.context.WebApplicationContext context;
+
+    @Test
+    void deploymentProfilesUseTheRightLinksAndCookies() {
+        for (boolean railway : new boolean[]{false, true}) {
+            var env = new org.springframework.mock.env.MockEnvironment()
+                    .withProperty("spring.config.location","file:./src/main/resources/application.properties");
+            if (railway) env.setProperty("RAILWAY_ENVIRONMENT_NAME", "production");
+            org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor.applyTo(env);
+            assertEquals(railway ? HostAccess.PRODUCTION : HostAccess.LOCAL, env.getProperty("artschool.public-url"));
+            assertEquals(String.valueOf(railway), env.getProperty("server.servlet.session.cookie.secure"));
+        }
+    }
+
+    @Test
+    void apiOriginsAndBrowserWrites() throws Exception {
+        var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(context)
+                .addFilters(filter).build();
+        for (String origin : new String[]{HostAccess.LOCAL, HostAccess.PRODUCTION}) {
+            for (String route : new String[]{"POST /api/auth/login", "POST /api/auth/register",
+                    "PUT /api/maintenance", "PATCH /api/classes/1/requests/2/status", "GET /api/classes",
+                    "GET /api/Artists", "GET /api/news", "GET /api/events", "GET /api/shop",
+                    "GET /api/exhibitions", "GET /api/account/registrations", "PUT /api/home",
+                    "GET /api/host/users", "POST /api/student-artworks", "GET /api/translations/ar"}) {
+                String[] parts = route.split(" ");
+                var res = mvc.perform(options(parts[1]).header("Origin",origin)
+                        .header("Access-Control-Request-Method",parts[0])
+                        .header("Access-Control-Request-Headers","Content-Type")).andReturn().getResponse();
+                assertEquals(200,res.getStatus(),route);
+                assertEquals(origin,res.getHeader("Access-Control-Allow-Origin"),route);
+                assertEquals("true",res.getHeader("Access-Control-Allow-Credentials"),route);
+            }
+            var res = mvc.perform(post("/api/auth/login").header("Origin",origin)
+                    .contentType("application/json").content("{}")).andReturn().getResponse();
+            assertEquals(401,res.getStatus());
+            assertEquals(origin,res.getHeader("Access-Control-Allow-Origin"));
+            assertTrue(res.getHeader("Cache-Control").contains("no-store"));
+        }
+        assertEquals(403,mvc.perform(options("/api/auth/login").header("Origin","https://untrusted.invalid")
+                .header("Access-Control-Request-Method","POST")).andReturn().getResponse().getStatus());
+        assertEquals(403,mvc.perform(post("/api/auth/logout")).andReturn().getResponse().getStatus());
+        assertEquals(403,mvc.perform(post("/api/auth/logout").header("Origin","https://untrusted.invalid"))
+                .andReturn().getResponse().getStatus());
+    }
 
     private MockHttpServletRequest request(Cookie cookie) {
         var req = new MockHttpServletRequest("GET", "/api/auth/me");
@@ -41,6 +87,9 @@ class BrowserLoginTests {
         assertNotNull(token);
         assertTrue(token.isHttpOnly());
         assertTrue(token.getSecure());
+        assertEquals("Lax", token.getAttribute("SameSite"));
+        assertEquals("/api", token.getPath());
+        assertNull(token.getDomain());
         assertTrue(token.getMaxAge() > 0);
         assertNotEquals(token.getValue(), db.queryForObject(
                 "select token_hash from browser_logins where user_id=71",String.class));

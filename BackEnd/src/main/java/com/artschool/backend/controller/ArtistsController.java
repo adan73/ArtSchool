@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.Artist;
 import com.artschool.backend.model.ArtistArtwork;
 import com.artschool.backend.repository.ArtistsRepository;
@@ -25,10 +27,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/Artists")
-@CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
-)
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 public class ArtistsController {
 
     private final ArtistsRepository artistsRepository;

@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.ClassRequest;
 import com.artschool.backend.repository.ClassRequestRepository;
 
@@ -19,10 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @RestController
 @RequestMapping("/api/classes")
-@CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
-)
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 public class ClassRequestController {
 
     private final ClassRequestRepository requestRepository;

@@ -1,6 +1,8 @@
 
 package com.artschool.backend.controller;
 
+import com.artschool.backend.HostAccess;
+
 import com.artschool.backend.model.News;
 import com.artschool.backend.model.NewsImage;
 import com.artschool.backend.repository.NewsRepository;
@@ -23,10 +25,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/news")
-@CrossOrigin(
-    origins = "http://localhost:5173",
-    allowCredentials = "true"
-)
+@CrossOrigin(origins = {HostAccess.LOCAL, HostAccess.PRODUCTION}, allowCredentials = "true")
 public class NewsController {
 
     private final NewsRepository newsRepository;
