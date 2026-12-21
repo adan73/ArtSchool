@@ -2,6 +2,8 @@ package com.artschool.backend;
 
 import com.artschool.backend.controller.AuthController;
 import com.artschool.backend.service.BrowserLoginFilter;
+import com.artschool.backend.controller.AccountController.PasswordChange;
+import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,7 @@ class BrowserLoginTests {
     @Autowired AuthController auth;
     @Autowired BrowserLoginFilter filter;
     @Autowired JdbcTemplate db;
+    @Autowired jakarta.persistence.EntityManager entities;
 
     @Autowired org.springframework.web.context.WebApplicationContext context;
 
@@ -64,6 +67,41 @@ class BrowserLoginTests {
         assertEquals(403,mvc.perform(post("/api/auth/logout")).andReturn().getResponse().getStatus());
         assertEquals(403,mvc.perform(post("/api/auth/logout").header("Origin","https://untrusted.invalid"))
                 .andReturn().getResponse().getStatus());
+    }
+
+    @Autowired com.artschool.backend.controller.AccountController accounts;
+
+    @Test
+    void passwordChangeProtectsCurrentAccountAndRotatesLogin() throws Exception {
+        var encoder = new BCryptPasswordEncoder();
+        db.update("""
+            insert into users(id,username,email,password_hash,is_host,created_at,updated_at,reset_digest)
+            values(72,'painter','paint@test.org',?,false,current_timestamp,current_timestamp,'old-link')
+            """, encoder.encode("old-password"));
+        var req = new MockHttpServletRequest("PUT", "/api/account/password");
+        var res = new MockHttpServletResponse();
+        var change = new PasswordChange("old-password", "new-password");
+        assertEquals(401, assertThrows(ResponseStatusException.class,
+                () -> accounts.changePassword(req,res,change)).getStatusCode().value());
+        auth.login(new AuthController.LoginRequest("paint@test.org","old-password"),req,res);
+        var previous = res.getCookie("ARTSCHOOL_LOGIN");
+        var rotated = new MockHttpServletResponse();
+        assertEquals(403, assertThrows(ResponseStatusException.class, () -> accounts.changePassword(
+                req,rotated,new PasswordChange("wrong","new-password"))).getStatusCode().value());
+        assertEquals(400, assertThrows(ResponseStatusException.class, () -> accounts.changePassword(
+                req,rotated,new PasswordChange("old-password","short"))).getStatusCode().value());
+        accounts.changePassword(req,rotated,change);
+        assertNull(db.queryForObject("select reset_digest from users where id=72",String.class));
+        var oldLogin = request(previous);
+        filter.doFilter(oldLogin,new MockHttpServletResponse(),new MockFilterChain());
+        assertNull(oldLogin.getSession(false));
+        var newLogin = request(rotated.getCookie("ARTSCHOOL_LOGIN"));
+        filter.doFilter(newLogin,new MockHttpServletResponse(),new MockFilterChain());
+        assertEquals(72L,newLogin.getSession(false).getAttribute("userId"));
+        // Simulate a fresh HTTP request after the JDBC update, without the first login cached User.
+        entities.clear();
+        assertEquals(401,auth.login(new AuthController.LoginRequest("paint@test.org","old-password"),req,res).getStatusCode().value());
+        assertEquals(200,auth.login(new AuthController.LoginRequest("paint@test.org","new-password"),req,res).getStatusCode().value());
     }
 
     private MockHttpServletRequest request(Cookie cookie) {

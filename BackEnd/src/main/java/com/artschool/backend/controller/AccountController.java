@@ -1,6 +1,10 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.service.BrowserLogins;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,7 +19,12 @@ import java.util.List;
 public class AccountController {
     private final JdbcTemplate db;
 
-    public AccountController(JdbcTemplate db) { this.db = db; }
+    private final BrowserLogins logins;
+
+    public AccountController(JdbcTemplate db, BrowserLogins logins) {
+        this.db = db;
+        this.logins = logins;
+    }
 
     public record Registration(long id, String className, String fullName, String status,
                                LocalDateTime createdAt, String declineReason, String username,
@@ -25,6 +34,39 @@ public class AccountController {
     private long owner(HttpSession session) {
         if (session.getAttribute("userId") instanceof Long id) return id;
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    }
+
+    public record PasswordChange(String currentPassword, String newPassword) {}
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void changePassword(HttpServletRequest request, HttpServletResponse response,
+                               @RequestBody PasswordChange input) {
+        var session = request.getSession(false);
+        if (session == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        long id = owner(session);
+        String next = input.newPassword();
+        if (next == null || next.isBlank() || next.length() < 8 || next.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+
+        var hashes = db.queryForList(
+                "select password_hash from users where id=? and suspended is not true for update", String.class, id);
+        if (hashes.isEmpty()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        var encoder = new BCryptPasswordEncoder();
+        String current = input.currentPassword();
+        if (current == null || current.getBytes(StandardCharsets.UTF_8).length > 72
+                || !encoder.matches(current, hashes.get(0)))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        if (next.equals(current)) throw new ResponseStatusException(HttpStatus.CONFLICT);
+
+        db.update("""
+            update users set password_hash=?, reset_digest=null, reset_until=null, updated_at=current_timestamp
+            where id=?
+            """, encoder.encode(next), id);
+        db.update("delete from browser_logins where user_id=?", id);
+        logins.issue(id, request, response);
+        request.changeSessionId();
     }
 
     @GetMapping("/registrations")

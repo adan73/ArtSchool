@@ -167,3 +167,5 @@
   .pf-identity, .profile-page nav, .pf-content { border-radius:14px; }
 }
 .profile-page output button { margin:4px 10px; padding:6px 12px; }
+
+.pf-security { padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid #e8e4df; }

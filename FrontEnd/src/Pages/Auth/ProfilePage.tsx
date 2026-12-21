@@ -42,6 +42,7 @@ function ProfileContent() {
   const location = useLocation();
   const [tab, setTab] = useState<typeof tabs[number]>(location.state?.openClasses ? "My classes" : "Profile");
   const [editing, setEditing] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [retry, setRetry] = useState(0);
   const [classes, setClasses] = useState<Registration[]>();
@@ -134,6 +135,34 @@ function ProfileContent() {
     } finally { setSaving(false); }
   }
 
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const data = new FormData(event.currentTarget);
+    const currentPassword = String(data.get("currentPassword"));
+    const newPassword = String(data.get("newPassword"));
+    if (newPassword !== data.get("confirmPassword")) return setMessage("Passwords do not match.");
+    if (newPassword === currentPassword) return setMessage("Choose a different password.");
+    if (!newPassword.trim() || newPassword.length < 8 || new TextEncoder().encode(newPassword).length > 72)
+      return setMessage("Use at least 8 characters and at most 72 bytes.");
+    setSaving(true);
+    setMessage("");
+    try {
+      const res = await fetch("/api/account/password", {
+        method: "PUT", credentials: "include", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({currentPassword, newPassword}),
+      });
+      if (res.status === 401) return navigate("/login", {replace:true});
+      if (res.status === 403) return setMessage("Check your current password.");
+      if (res.status === 409) return setMessage("Choose a different password.");
+      if (res.status !== 204) throw new Error();
+      setChangingPassword(false);
+      setMessage("Password changed. Other devices have been signed out.");
+    } catch {
+      setMessage("Could not complete the request. Refresh and try again.");
+    } finally { setSaving(false); }
+  }
+
   async function remove(item?: Registration) {
     if (item && !window.confirm(t("Cancel the registration for ") + item.fullName + t(" in ") + item.className + t("?"))) return;
     setSaving(true);
@@ -187,7 +216,7 @@ function ProfileContent() {
             aria-current={tab === label ? "page" : undefined} onClick={() => {
               if (tab === label) return;
               if (editing && draft !== saved && !window.confirm(t("Discard your unsaved profile changes?"))) return;
-              setTab(label); setDraft(saved); setPassword(""); setEditing(false); setConfirming(false);
+              setChangingPassword(false); setTab(label); setDraft(saved); setPassword(""); setEditing(false); setConfirming(false);
               setClasses(undefined); setMessage(""); setQuery("");
             }}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d={icons[i]} /></svg>
@@ -247,8 +276,31 @@ function ProfileContent() {
                   {["PENDING","ACCEPTED"].includes(row.status) && <button disabled={saving} className="pf-danger" onClick={() => remove(row)}>{t("Cancel registration")}</button>}
                 </article>)}
               </>}
+              {tab === "Account" && !confirming && <section className="pf-security">
+                <div className="pf-row">
+                  <h2>{t("Password")}</h2>
+                  {!changingPassword && <button disabled={saving} onClick={() => {setMessage(""); setChangingPassword(true);}}>
+                    {t("Change password")}
+                  </button>}
+                </div>
+                {changingPassword && <form onSubmit={changePassword}>
+                  <fieldset disabled={saving}>
+                    <input hidden type="hidden" name="username" autoComplete="username" value={saved.email} />
+                    <p>{t("Changing your password signs you out on other devices.")}</p>
+                    <label>{t("Current password")}<input type="password" name="currentPassword" autoComplete="current-password" required /></label>
+                    <div className="pf-grid">
+                      <label>{t("New password (at least 8 characters)")}<input type="password" name="newPassword" autoComplete="new-password" minLength={8} required /></label>
+                      <label>{t("Confirm new password")}<input type="password" name="confirmPassword" autoComplete="new-password" required /></label>
+                    </div>
+                    <div className="pf-actions">
+                      <button type="submit">{t("Change password")}</button>
+                      <button type="button" className="pf-soft" onClick={() => {setChangingPassword(false); setMessage("");}}>{t("Cancel")}</button>
+                    </div>
+                  </fieldset>
+                </form>}
+              </section>}
               {tab === "Account" && saved.isOwner && <><h2>{t("Owner")}</h2><p>{t("The owner account is protected from deletion.")}</p><Link to="/host/users">{t("Manage users")}</Link></>}
-              {tab === "Account" && !saved.isOwner && <>
+              {tab === "Account" && !changingPassword && !saved.isOwner && <>
                 <h2>{t("Delete account")}</h2>
                 <p>{t("This permanently deletes your profile, photo and linked class requests, including accepted registrations. Your seats will be released. Guest bookings stay separate.")}</p>
                 {!confirming ? <button className="pf-danger" onClick={() => setConfirming(true)}>{t("Delete account")}</button> :
