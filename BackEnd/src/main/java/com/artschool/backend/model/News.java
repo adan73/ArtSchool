@@ -23,6 +23,17 @@ public class News {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void markUpdated() {
+        updatedAt = LocalDateTime.now();
+    }
+
     @OneToMany(
         mappedBy = "news",
         cascade = CascadeType.ALL,

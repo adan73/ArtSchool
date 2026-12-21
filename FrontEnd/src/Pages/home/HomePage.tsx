@@ -22,7 +22,7 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
     closeImage,
     artists,
     featuredArtwork,
-    latestNews,
+    newsHighlights,
     latestEvent,
     shopProducts,
     loading, pending, retry,
@@ -97,33 +97,37 @@ function Home({ editMode = false, hostLayout = false }: HomePageProps) {
 
         {show("artists") && (pending.includes("Artists") ? <LoadState /> : errors.includes("Artists") ? <LoadState label={t("Artists")} retry={retry} /> : <ArtistsLine artists={artists} hostLayout={hostLayout} />)}
 
-        {show("news") && <section className="home-news-section">
-          <h2 className="home-news-title">{latestNews && settings.news === latestNews.id ? t("Featured News") : t("Latest News")}</h2>
-
-          {errors.includes("news") ? <LoadState retry={retry} /> : latestNews ? (
+        {show("news") && (errors.includes("news") || !newsHighlights.length ? (
+          <section className="home-news-section">
+            <h2 className="home-news-title">{t("Latest News")}</h2>
+            {errors.includes("news") ? <LoadState retry={retry} /> : (
+              <p>{pending.includes("news") ? t("Loading news...") : t("No news available yet.")}</p>
+            )}
+          </section>
+        ) : newsHighlights.map((post, index) => (
+          <section className="home-news-section" key={post.id}>
+            <h2 className="home-news-title">{index === 0 ? t("Latest News") : t("Featured News")}</h2>
             <div className="home-news-card">
-              {latestNews.images?.[0]?.imageUrl && (
+              {post.images?.[0]?.imageUrl && (
                 <img
                   className="home-news-image"
-                  src={latestNews.images[0].imageUrl}
-                  alt={localize(latestNews.title)}
+                  src={post.images[0].imageUrl}
+                  alt={localize(post.title)}
                 />
               )}
 
               <div className="home-news-content">
-                <h3>{localize(latestNews.title)}</h3>
+                <h3>{localize(post.title)}</h3>
 
-                <p>{localize(latestNews.details)}</p>
+                <p>{localize(post.details)}</p>
 
                 <Link to="/news" className="home-news-button">
                   {t("View All News")}
                 </Link>
               </div>
             </div>
-          ) : (
-            <p>{pending.includes("news") ? t("Loading news...") : t("No news available yet.")}</p>
-          )}
-        </section>}
+          </section>
+        )))}
 
         {/* LATEST EVENT */}
         {show("event") && <section className="events-section">

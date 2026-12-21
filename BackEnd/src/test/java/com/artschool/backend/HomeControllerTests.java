@@ -18,6 +18,18 @@ import static org.mockito.Mockito.*;
 @SpringBootTest
 @Transactional
 class HomeControllerTests {
+    @org.springframework.beans.factory.annotation.Autowired
+    com.artschool.backend.controller.NewsController newsController;
+
+    @org.junit.jupiter.api.Test
+    void savingNewsKeepsPublicationDateAndRecordsEditTime() {
+        var post = newsController.createNews("Original story", "First version of this story", null);
+        var published = post.getCreatedAt();
+        var changed = newsController.updateNews(post.getId(), "Original story", "Updated version of this story", null, null);
+        org.junit.jupiter.api.Assertions.assertEquals(published, changed.getCreatedAt());
+        org.junit.jupiter.api.Assertions.assertNotNull(changed.getUpdatedAt());
+    }
+
     @Autowired HomeController home;
     @Autowired EntityManager db;
     @MockitoBean UserRepository users;

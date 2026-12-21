@@ -97,6 +97,8 @@ public class NewsController {
         news.setTitle(title.trim());
         news.setDetails(details.trim());
 
+        news.markUpdated();
+
         Set<String> retained = new HashSet<>(
             existingImages == null
                 ? List.of()

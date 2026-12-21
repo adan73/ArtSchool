@@ -1,3 +1,4 @@
+import { homeNews, newestNewsFirst } from "../News/NewsLogic";
 import { useEffect, useState } from "react";
 
 import { defaults, type Settings } from "./HomeSettings";
@@ -23,6 +24,7 @@ export interface Artist {
 }
 
 export interface News {
+  updatedAt?: string | null;
   id: number;
   title: string;
   details: string;
@@ -94,7 +96,7 @@ function useHomeLogic() {
     async function load<T>(path: string, update: (data: T) => void) {
       if (!requested.includes(path)) return;
       try {
-        const response = await fetch("/api/" + path, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
+        const response = await fetch("/api/" + path, { cache: path === "news" ? "no-store" : "default", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
         if (!response.ok) throw new Error();
         if (response.status !== 204) {
           const data = await response.json();
@@ -110,7 +112,7 @@ function useHomeLogic() {
     void Promise.all([
       load<Settings>("home", setSettings),
       load<Artist[]>("Artists", setArtists),
-      load<News[]>("news", items => setNews(sortNewest(items))),
+      load<News[]>("news", items => setNews(newestNewsFirst(items))),
       load<Event[]>("events", items => setEvents(sortNewest(items))),
       load<ShopProduct[]>("shop", items => setProducts(sortNewest(items))),
     ]);
@@ -127,7 +129,7 @@ function useHomeLogic() {
     imageOpen, openImage: () => setImageOpen(true), closeImage: () => setImageOpen(false),
     artists: selected(artists, settings.artists, artists),
     featuredArtwork: settings.classImage ? undefined : paintings.find(a => a.id === settings.painting),
-    latestNews: news.find(n => n.id === settings.news) ?? news[0],
+    newsHighlights: homeNews(news, settings.news),
     latestEvent: events.find(e => e.id === settings.event) ?? events[0],
     shopProducts: selected(products, settings.products, products.slice(0, 4)),
   };
