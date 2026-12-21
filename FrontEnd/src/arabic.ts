@@ -535,6 +535,7 @@ const arabic: Record<string, string> = {
   "Class Full": "الدورة مكتملة",
   "48 Art Center": "مركز 48 للفنون",
   "Welcome to our studio. Explore student artwork, join a class, or get in touch to find a place to start.": "أهلًا بكم في الاستوديو. استكشفوا أعمال الطلاب أو انضموا إلى دورة أو تواصلوا معنا لنساعدكم على البدء.",
+  "Find us on Google Maps": "موقعنا على خرائط Google",
   "Get in touch": "تواصلوا معنا",
   "Social media": "تابعونا",
   "Instagram": "إنستغرام",

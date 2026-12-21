@@ -9,6 +9,16 @@
   text-align: center;
   color: #332d29;
 }
+.load-state:has(.load-indicator) {
+  min-height: 75vh;
+  min-height: 75dvh;
+}
+
+#root > .load-state:only-child {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .load-state button, .studio-page button {
   border: 0;
   border-radius: 24px;

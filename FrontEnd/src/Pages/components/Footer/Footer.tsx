@@ -36,6 +36,13 @@ export default function Footer() {
               </svg>
               <bdi dir="ltr">0506833280</bdi>
             </a>
+            <a href="https://maps.app.goo.gl/gm1BudgZUZgZ1Nqa9?g_st=am" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {t("Find us on Google Maps")}
+            </a>
           </address>
         </div>
 
