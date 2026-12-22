@@ -19,11 +19,23 @@ export default function useFlipBookLogic(pdfUrl: string) {
 
   useEffect(() => {
     let cancelled = false;
-    const loadingTask = pdfjs.getDocument({ url: pdfUrl });
-
-    const timer = window.setTimeout(() => {
-      if (!cancelled) { setError("PDF timeout"); void loadingTask.destroy(); }
-    }, 30000);
+    const loadingTask = pdfjs.getDocument({ url: pdfUrl, rangeChunkSize: 1024 * 1024 });
+    let timer: number;
+    let received = 0;
+    let settled = false;
+    function watchDownload() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!cancelled) { setError("PDF timeout"); void loadingTask.destroy(); }
+      }, 90000);
+    }
+    watchDownload();
+    loadingTask.onProgress = ({ loaded }: { loaded: number }) => {
+      if (!cancelled && !settled && loaded > received) {
+        received = loaded;
+        watchDownload();
+      }
+    };
 
     loadingTask.promise
       .then((document) => {
@@ -35,7 +47,10 @@ export default function useFlipBookLogic(pdfUrl: string) {
           console.error("PDF load error:", err);
           setError("Could not load exhibition PDF.");
         }
-      }).finally(()=>window.clearTimeout(timer));
+      }).finally(() => {
+        settled = true;
+        window.clearTimeout(timer);
+      });
 
     return () => {
       window.clearTimeout(timer);

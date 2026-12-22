@@ -2,6 +2,7 @@
 package com.artschool.backend.controller;
 
 import com.artschool.backend.model.Exhibition;
+import com.artschool.backend.service.BookStorage;
 import com.artschool.backend.model.User;
 import com.artschool.backend.repository.ExhibitionRepository;
 import com.artschool.backend.repository.UserRepository;
@@ -39,6 +40,7 @@ public class ExhibitionController {
     private final ExhibitionRepository exhibitions;
     private final UserRepository users;
     private final StudentArtworkRepository artworks;
+    private final BookStorage storage;
     private final Path uploadDirectory =
             Paths.get("uploads", "exhibitions")
                     .toAbsolutePath()
@@ -47,8 +49,10 @@ public class ExhibitionController {
   public ExhibitionController(
         ExhibitionRepository exhibitions,
         UserRepository users,
-        StudentArtworkRepository artworks
+        StudentArtworkRepository artworks,
+        BookStorage storage
 ) {
+    this.storage = storage;
     this.exhibitions = exhibitions;
     this.users = users;
     this.artworks = artworks;
@@ -173,6 +177,8 @@ public class ExhibitionController {
                 Files.createDirectories(uploadDirectory);
                 cleanupAfterTransaction(book.getPdfPath(), next);
                 Files.copy(input, uploadDirectory.resolve(next));
+                storage.save(next, uploadDirectory.resolve(next));
+                storage.remove(book.getPdfPath());
             } catch (java.io.IOException ex) {
                 throw new org.springframework.web.server.ResponseStatusException(
                         HttpStatus.INTERNAL_SERVER_ERROR, "Unable to store book", ex);
@@ -194,6 +200,7 @@ public class ExhibitionController {
         var book = exhibitions.lockBook(id).orElse(null);
         if (book == null) return ResponseEntity.notFound().build();
         cleanupAfterTransaction(book.getPdfPath(), null);
+        storage.remove(book.getPdfPath());
         if (artworks.findByExhibitionId(id).isEmpty()) {
             exhibitions.delete(book);
             return ResponseEntity.noContent().build();
@@ -238,8 +245,8 @@ public class ExhibitionController {
                 .resolve(exhibition.getPdfPath())
                 .normalize();
 
-        if (!filePath.startsWith(uploadDirectory) ||
-            !Files.isRegularFile(filePath)) {
+        if (!uploadDirectory.equals(filePath.getParent()) || !filePath.toString().endsWith(".pdf") ||
+            !storage.restore(filePath)) {
 
             return ResponseEntity.notFound().build();
         }

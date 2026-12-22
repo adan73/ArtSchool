@@ -1,6 +1,8 @@
 
 package com.artschool.backend.controller;
 
+import com.artschool.backend.service.PhotoStore;
+
 import com.artschool.backend.model.Exhibition;
 import com.artschool.backend.model.Student;
 import com.artschool.backend.model.StudentArtwork;
@@ -20,14 +22,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/student-artworks")
@@ -38,16 +34,14 @@ public class StudentArtworkController {
     private final ExhibitionRepository exhibitions;
     private final UserRepository users;
 
-    private final Path uploadDirectory = Paths.get(
-            "uploads", "student-artworks"
-    ).toAbsolutePath().normalize();
+    private final PhotoStore photos;
 
     public StudentArtworkController(
             StudentRepository students,
             StudentArtworkRepository artworks,
             ExhibitionRepository exhibitions,
-            UserRepository users
-    ) {
+            UserRepository users, PhotoStore photos) {
+        this.photos = photos;
         this.students = students;
         this.artworks = artworks;
         this.exhibitions = exhibitions;
@@ -72,6 +66,7 @@ public class StudentArtworkController {
                 .orElse(false);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadArtwork(
             @RequestParam String studentName,
@@ -155,122 +150,33 @@ public class StudentArtworkController {
                     .body(Map.of("error", "Only JPG, PNG or WebP images"));
         }
 
-        Path destination = null;
-
-        try {
-            Files.createDirectories(uploadDirectory);
-
-            String storedFilename = UUID.randomUUID() + "." + extension;
-            destination = uploadDirectory.resolve(storedFilename);
-
-            // Verify image signature before saving.
-            try (InputStream input = file.getInputStream()) {
-                byte[] header = input.readNBytes(12);
-
-                boolean jpeg = header.length >= 3 &&
-                        (header[0] & 0xFF) == 0xFF &&
-                        (header[1] & 0xFF) == 0xD8 &&
-                        (header[2] & 0xFF) == 0xFF;
-
-                boolean png = header.length >= 8 &&
-                        (header[0] & 0xFF) == 0x89 &&
-                        header[1] == 'P' &&
-                        header[2] == 'N' &&
-                        header[3] == 'G';
-
-                boolean webp = header.length >= 12 &&
-                        new String(header, 0, 4,
-                                java.nio.charset.StandardCharsets.US_ASCII)
-                                .equals("RIFF") &&
-                        new String(header, 8, 4,
-                                java.nio.charset.StandardCharsets.US_ASCII)
-                                .equals("WEBP");
-
-                boolean valid = switch (extension) {
-                    case "jpg", "jpeg" -> jpeg;
-                    case "png" -> png;
-                    case "webp" -> webp;
-                    default -> false;
-                };
-
-                if (!valid) {
-                    return ResponseEntity.badRequest()
-                            .body(Map.of("error", "Invalid image file"));
-                }
-            }
-
-            try (InputStream input = file.getInputStream()) {
-                Files.copy(input, destination,
-                        StandardCopyOption.REPLACE_EXISTING);
-            }
-
-            if (student == null) {
-                student = new Student();
-                student.setName(name);
-                student = students.save(student);
-            }
-
-            StudentArtwork artwork = new StudentArtwork();
-            artwork.setStudent(student);
-            artwork.setExhibition(exhibition);
-            artwork.setPdfPage(pdfPage);
-            artwork.setTitle(title == null ? null : title.trim());
-            artwork.setImageUrl(
-                    "/api/student-artworks/images/" + storedFilename
-            );
-
-            StudentArtwork saved = artworks.saveAndFlush(artwork);
-
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(Map.of(
-                            "id", saved.getId(),
-                            "message", "Student artwork saved"
-                    ));
-
-        } catch (Exception ex) {
-            if (destination != null) {
-                try {
-                    Files.deleteIfExists(destination);
-                } catch (Exception ignored) {
-                }
-            }
-
-            return ResponseEntity.status(
-                    HttpStatus.INTERNAL_SERVER_ERROR
-            ).body(Map.of("error", "Could not save student artwork"));
+        String imageUrl = photos.save("student-artworks", file);
+        if (student == null) {
+            student = new Student();
+            student.setName(name);
+            student = students.save(student);
         }
+
+        StudentArtwork artwork = new StudentArtwork();
+        artwork.setStudent(student);
+        artwork.setExhibition(exhibition);
+        artwork.setPdfPage(pdfPage);
+        artwork.setTitle(title == null ? null : title.trim());
+        artwork.setImageUrl(imageUrl);
+
+        StudentArtwork saved = artworks.saveAndFlush(artwork);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of(
+                        "id", saved.getId(),
+                        "message", "Student artwork saved"
+                ));
+
     }
 
-    @GetMapping("/images/{filename}")
-    public ResponseEntity<org.springframework.core.io.Resource> getImage(
-            @PathVariable String filename
-    ) throws Exception {
-
-        Path imagePath = uploadDirectory.resolve(filename).normalize();
-
-        if (!imagePath.startsWith(uploadDirectory) ||
-                !Files.isRegularFile(imagePath)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        String extension = filename.toLowerCase()
-                .replaceAll("^.*\\.", "");
-
-        MediaType type = switch (extension) {
-            case "jpg", "jpeg" -> MediaType.IMAGE_JPEG;
-            case "png" -> MediaType.IMAGE_PNG;
-            case "webp" -> MediaType.parseMediaType("image/webp");
-            default -> MediaType.APPLICATION_OCTET_STREAM;
-        };
-
-        org.springframework.core.io.Resource resource =
-                new org.springframework.core.io.UrlResource(
-                        imagePath.toUri()
-                );
-
-        return ResponseEntity.ok()
-                .contentType(type)
-                .body(resource);
+    @GetMapping("/images/{filename:.+}")
+    public ResponseEntity<byte[]> getImage(@PathVariable String filename) {
+        return photos.read("student-artworks", filename);
     }
 
     public record UpdateArtworkRequest(

@@ -1,6 +1,8 @@
 
 package com.artschool.backend.controller;
 
+import com.artschool.backend.service.PhotoStore;
+
 import com.artschool.backend.HostAccess;
 
 import com.artschool.backend.model.News;
@@ -9,18 +11,13 @@ import com.artschool.backend.repository.NewsRepository;
 
 import jakarta.transaction.Transactional;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.file.*;
 import java.util.*;
 
 @RestController
@@ -30,12 +27,10 @@ public class NewsController {
 
     private final NewsRepository newsRepository;
 
-    private final Path uploadDirectory =
-        Paths.get("uploads", "news")
-             .toAbsolutePath()
-             .normalize();
+    private final PhotoStore photos;
 
-    public NewsController(NewsRepository newsRepository) {
+    public NewsController(NewsRepository newsRepository, PhotoStore photos) {
+        this.photos = photos;
         this.newsRepository = newsRepository;
     }
 
@@ -149,47 +144,8 @@ public class NewsController {
     }
 
     @GetMapping("/images/{filename:.+}")
-    public ResponseEntity<Resource> getImage(
-        @PathVariable String filename
-    ) {
-        try {
-            Path file = uploadDirectory
-                .resolve(filename)
-                .normalize();
-
-            if (!file.getParent().equals(uploadDirectory)) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid filename"
-                );
-            }
-
-            Resource resource =
-                new UrlResource(file.toUri());
-
-            if (!resource.exists() ||
-                !resource.isReadable()) {
-                throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Image not found"
-                );
-            }
-
-            MediaType type = MediaTypeFactory
-                .getMediaType(resource)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-
-            return ResponseEntity.ok()
-                .contentType(type)
-                .body(resource);
-
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Could not load image",
-                e
-            );
-        }
+    public ResponseEntity<byte[]> getImage(@PathVariable String filename) {
+        return photos.read("news", filename);
     }
 
     private void validate(String title, String details) {
@@ -234,62 +190,10 @@ public class NewsController {
                 continue;
             }
 
-            String contentType = file.getContentType();
-            String extension;
-
-            if ("image/jpeg".equals(contentType)) {
-                extension = ".jpg";
-            } else if ("image/png".equals(contentType)) {
-                extension = ".png";
-            } else if ("image/webp".equals(contentType)) {
-                extension = ".webp";
-            } else if ("image/gif".equals(contentType)) {
-                extension = ".gif";
-            } else {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Unsupported image format"
-                );
-            }
-
-            if (file.getSize() > 10 * 1024 * 1024) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Each photo must be 10 MB or smaller"
-                );
-            }
-
-            try {
-                Files.createDirectories(uploadDirectory);
-
-                String filename =
-                    UUID.randomUUID() + extension;
-
-                Path destination =
-                    uploadDirectory.resolve(filename);
-
-                Files.copy(
-                    file.getInputStream(),
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-                );
-
-                NewsImage image = new NewsImage();
-
-                image.setImageUrl(
-                    "/api/news/images/" + filename
-                );
-                image.setImageOrder(order++);
-
-                news.addImage(image);
-
-            } catch (IOException e) {
-                throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Could not upload photo",
-                    e
-                );
-            }
+            NewsImage image = new NewsImage();
+            image.setImageUrl(photos.save("news", file));
+            image.setImageOrder(order++);
+            news.addImage(image);
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.service.PhotoStore;
+
 import com.artschool.backend.HostAccess;
 
 import com.artschool.backend.model.Artist;
@@ -8,22 +10,16 @@ import com.artschool.backend.repository.ArtistsRepository;
 
 import jakarta.transaction.Transactional;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/Artists")
@@ -32,12 +28,10 @@ public class ArtistsController {
 
     private final ArtistsRepository artistsRepository;
 
-    private final Path uploadDirectory =
-        Paths.get("uploads", "artists")
-             .toAbsolutePath()
-             .normalize();
+    private final PhotoStore photos;
 
-    public ArtistsController(ArtistsRepository artistsRepository) {
+    public ArtistsController(ArtistsRepository artistsRepository, PhotoStore photos) {
+        this.photos = photos;
         this.artistsRepository = artistsRepository;
     }
 
@@ -197,43 +191,8 @@ public class ArtistsController {
     }
 
     @GetMapping("/images/{filename:.+}")
-    public ResponseEntity<Resource> getImage(
-        @PathVariable String filename
-    ) {
-        try {
-            Path file = uploadDirectory.resolve(filename).normalize();
-
-            if (!file.getParent().equals(uploadDirectory)) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid filename"
-                );
-            }
-
-            Resource resource = new UrlResource(file.toUri());
-
-            if (!resource.exists() || !resource.isReadable()) {
-                throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Image not found"
-                );
-            }
-
-            MediaType type = MediaTypeFactory
-                .getMediaType(resource)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-
-            return ResponseEntity.ok()
-                .contentType(type)
-                .body(resource);
-
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Could not load image",
-                e
-            );
-        }
+    public ResponseEntity<byte[]> getImage(@PathVariable String filename) {
+        return photos.read("Artists", filename);
     }
 
     private Artist findArtist(Integer id) {
@@ -305,53 +264,6 @@ public class ArtistsController {
     }
 
     private String saveImage(MultipartFile file) {
-        String extension;
-
-        switch (String.valueOf(file.getContentType())) {
-            case "image/jpeg":
-                extension = ".jpg";
-                break;
-            case "image/png":
-                extension = ".png";
-                break;
-            case "image/webp":
-                extension = ".webp";
-                break;
-            case "image/gif":
-                extension = ".gif";
-                break;
-            default:
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Unsupported image format"
-                );
-        }
-
-        if (file.getSize() > 10 * 1024 * 1024) {
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Photo must be 10 MB or smaller"
-            );
-        }
-
-        try {
-            Files.createDirectories(uploadDirectory);
-
-            String filename = UUID.randomUUID() + extension;
-            Path destination = uploadDirectory.resolve(filename);
-
-            try (var input = file.getInputStream()) {
-                Files.copy(input, destination);
-            }
-
-            return "/api/Artists/images/" + filename;
-
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Could not upload image",
-                e
-            );
-        }
+        return photos.save("Artists", file);
     }
 }

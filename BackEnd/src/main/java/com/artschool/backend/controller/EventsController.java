@@ -1,5 +1,7 @@
 package com.artschool.backend.controller;
 
+import com.artschool.backend.service.PhotoStore;
+
 import com.artschool.backend.HostAccess;
 
 import com.artschool.backend.model.Events;
@@ -8,19 +10,14 @@ import com.artschool.backend.repository.EventsRepository;
 
 import jakarta.transaction.Transactional;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.MediaTypeFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -32,12 +29,10 @@ public class EventsController {
 
     private final EventsRepository eventsRepository;
 
-    private final Path uploadDirectory =
-        Paths.get("uploads", "events")
-             .toAbsolutePath()
-             .normalize();
+    private final PhotoStore photos;
 
-    public EventsController(EventsRepository eventsRepository) {
+    public EventsController(EventsRepository eventsRepository, PhotoStore photos) {
+        this.photos = photos;
         this.eventsRepository = eventsRepository;
     }
 
@@ -175,45 +170,8 @@ public class EventsController {
     }
 
     @GetMapping("/images/{filename:.+}")
-    public ResponseEntity<Resource> getImage(
-        @PathVariable String filename
-    ) {
-        try {
-            Path file = uploadDirectory
-                .resolve(filename)
-                .normalize();
-
-            if (!file.getParent().equals(uploadDirectory)) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid filename"
-                );
-            }
-
-            Resource resource = new UrlResource(file.toUri());
-
-            if (!resource.exists() || !resource.isReadable()) {
-                throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "Image not found"
-                );
-            }
-
-            MediaType type = MediaTypeFactory
-                .getMediaType(resource)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM);
-
-            return ResponseEntity.ok()
-                .contentType(type)
-                .body(resource);
-
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "Could not load image",
-                e
-            );
-        }
+    public ResponseEntity<byte[]> getImage(@PathVariable String filename) {
+        return photos.read("events", filename);
     }
 
     private void validate(
@@ -280,62 +238,10 @@ public class EventsController {
                 continue;
             }
 
-            String contentType = file.getContentType();
-            String extension;
-
-            if ("image/jpeg".equals(contentType)) {
-                extension = ".jpg";
-            } else if ("image/png".equals(contentType)) {
-                extension = ".png";
-            } else if ("image/webp".equals(contentType)) {
-                extension = ".webp";
-            } else if ("image/gif".equals(contentType)) {
-                extension = ".gif";
-            } else {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Unsupported image format"
-                );
-            }
-
-            if (file.getSize() > 10 * 1024 * 1024) {
-                throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Each photo must be 10 MB or smaller"
-                );
-            }
-
-            try {
-                Files.createDirectories(uploadDirectory);
-
-                String filename =
-                    UUID.randomUUID() + extension;
-
-                Path destination =
-                    uploadDirectory.resolve(filename);
-
-                Files.copy(
-                    file.getInputStream(),
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-                );
-
-                EventsImage image = new EventsImage();
-
-                image.setImageUrl(
-                    "/api/events/images/" + filename
-                );
-                image.setImageOrder(order++);
-
-                event.addImage(image);
-
-            } catch (IOException e) {
-                throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Could not upload photo",
-                    e
-                );
-            }
+            EventsImage image = new EventsImage();
+            image.setImageUrl(photos.save("events", file));
+            image.setImageOrder(order++);
+            event.addImage(image);
         }
     }
 }
